@@ -392,6 +392,46 @@ textarea{
 
  <!-- 일반 상품 등록 -->
 
+
+<!-- 세트 관리 -->
+<section class="panel">
+  <h2>♡ 세트 관리</h2>
+  <p class="sub">세트를 만들고 가격과 판매 방식을 관리해요.</p>
+
+  <form id="setForm">
+    <input type="hidden" id="setId">
+
+    <label>세트명 *</label>
+    <input id="setName" required maxlength="100"
+      placeholder="예: 핑크 베리 풀세트">
+
+    <div class="row">
+      <div>
+        <label>세트 가격</label>
+        <input id="setPrice" type="number" min="0" step="0.0001"
+          placeholder="예: 2.5">
+      </div>
+      <div>
+        <label>판매 방식</label>
+        <select id="setSaleMode">
+          <option value="individual_and_set">개별 구매 + 세트 구매</option>
+          <option value="set_only">세트로만 판매</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="submit" id="setSaveBtn">세트 만들기 ♡</button>
+      <button class="btn secondary" type="button" id="setCancelBtn">초기화</button>
+    </div>
+    <div id="setMessage" class="meta"></div>
+  </form>
+
+  <div class="divider" style="border-top:1px solid #f3eae5;margin:22px 0"></div>
+  <h2>등록된 세트</h2>
+  <div id="setList">세트를 불러오는 중이에요...</div>
+</section>
+
  <section class="panel">
   <h2 id="formTitle">＋ 새 상품 등록</h2>
 
@@ -417,6 +457,13 @@ textarea{
      </select>
     </div>
    </div>
+
+   
+<label>세트 연결</label>
+<select id="productSet">
+  <option value="">일반 상품 (세트 미연결)</option>
+</select>
+<p class="meta">세트에 포함할 상품이라면 해당 세트를 선택해 주세요.</p>
 
    <label>판매 상태</label>
    <select id="status">
@@ -536,6 +583,177 @@ let currentSession = null;
 let productsCache = [];
 let interestCounts = {};
 
+
+let setsCache = [];
+
+function formatSetPrice(value){
+ if(value === null || value === undefined || value === ''){
+  return '';
+ }
+ return String(Number((Number(value)/10000).toFixed(4)));
+}
+
+async function loadSets(){
+ const {data,error} = await supabase
+  .from('product_sets')
+  .select('*')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  console.error('세트 불러오기 실패:',error);
+  $('setList').textContent = '세트를 불러오지 못했어요: '+error.message;
+  return;
+ }
+
+ setsCache = data || [];
+
+ $('productSet').innerHTML =
+  '<option value="">일반 상품 (세트 미연결)</option>' +
+  setsCache.map(s=>`
+   <option value="${escapeHTML(s.id)}">
+    ${escapeHTML(s.name)}
+   </option>
+  `).join('');
+
+ renderSetList();
+}
+
+function renderSetList(){
+ if(!setsCache.length){
+  $('setList').innerHTML =
+   '<div id="empty">아직 등록된 세트가 없어요 ♡</div>';
+  return;
+ }
+
+ $('setList').innerHTML = setsCache.map(s=>{
+  const items = productsCache.filter(p=>String(p.set_id)===String(s.id));
+
+  return `
+   <div class="product">
+    <div class="pinfo">
+     <div class="pname">${escapeHTML(s.name)}</div>
+     <div class="meta">
+      세트 가격: ${s.set_price == null ? '미입력' : formatSetPrice(s.set_price)}
+      · ${s.sale_mode === 'set_only' ? '세트 전용 판매' : '개별 + 세트 판매'}
+     </div>
+     <div class="meta">구성 상품 ${items.length}개</div>
+     <div class="meta">
+      ${items.map(p=>escapeHTML(p.name)).join(' · ') || '아직 연결된 상품이 없어요.'}
+     </div>
+    </div>
+    <div class="pactions">
+     <button class="btn secondary" type="button" data-set-edit="${escapeHTML(s.id)}">수정</button>
+     <button class="btn danger" type="button" data-set-delete="${escapeHTML(s.id)}">삭제</button>
+    </div>
+   </div>
+  `;
+ }).join('');
+
+ $('setList').querySelectorAll('[data-set-edit]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const s = setsCache.find(x=>String(x.id)===btn.dataset.setEdit);
+   if(!s)return;
+
+   $('setId').value = s.id;
+   $('setName').value = s.name;
+   $('setPrice').value = formatSetPrice(s.set_price);
+   $('setSaleMode').value = s.sale_mode;
+   $('setSaveBtn').textContent = '세트 수정하기 ♡';
+   $('setForm').scrollIntoView({behavior:'smooth'});
+  });
+ });
+
+ $('setList').querySelectorAll('[data-set-delete]').forEach(btn=>{
+  btn.addEventListener('click',async()=>{
+   const id = btn.dataset.setDelete;
+   const s = setsCache.find(x=>String(x.id)===id);
+   if(!s)return;
+
+   if(!confirm(
+    `"${s.name}" 세트를 삭제할까요?\n연결된 상품은 일반 상품으로 남습니다.`
+   ))return;
+
+   const {error} = await supabase
+    .from('product_sets')
+    .delete()
+    .eq('id',id);
+
+   if(error){
+    alert('세트 삭제 실패: '+error.message);
+    return;
+   }
+
+   await loadSets();
+   await loadProducts();
+  });
+ });
+}
+
+function resetSetForm(){
+ $('setForm').reset();
+ $('setId').value = '';
+ $('setSaveBtn').textContent = '세트 만들기 ♡';
+ $('setMessage').textContent = '';
+}
+
+$('setForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+
+ const id = $('setId').value;
+ const name = $('setName').value.trim();
+ const priceText = $('setPrice').value.trim();
+
+ if(!name)return;
+
+ const duplicate = setsCache.find(s=>
+  s.name.trim().toLocaleLowerCase('ko') ===
+  name.toLocaleLowerCase('ko') &&
+  String(s.id)!==String(id)
+ );
+
+ if(duplicate){
+  $('setMessage').textContent = '이미 같은 이름의 세트가 있어요.';
+  return;
+ }
+
+ if(priceText!=='' &&
+  (!Number.isFinite(Number(priceText)) || Number(priceText)<0)){
+  $('setMessage').textContent = '세트 가격을 확인해 주세요.';
+  return;
+ }
+
+ const payload = {
+  name,
+  set_price:priceText==='' ? null : Math.round(Number(priceText)*10000),
+  sale_mode:$('setSaleMode').value
+ };
+
+ $('setSaveBtn').disabled = true;
+
+ try{
+  const result = id
+   ? await supabase.from('product_sets').update(payload).eq('id',id)
+   : await supabase.from('product_sets').insert(payload);
+
+  if(result.error)throw result.error;
+
+  $('setMessage').textContent = id
+   ? '세트 정보를 수정했어요 ♡'
+   : '새 세트를 만들었어요 ♡';
+
+  resetSetForm();
+  await loadSets();
+  await loadProducts();
+
+ }catch(error){
+  $('setMessage').textContent = '저장 실패: '+error.message;
+ }finally{
+  $('setSaveBtn').disabled = false;
+ }
+});
+
+$('setCancelBtn').addEventListener('click',resetSetForm);
+
 function syncPriceRequirement(){
  const isUnsold = $('status').value === '미판매';
  $('price').required = !isUnsold;
@@ -643,8 +861,9 @@ async function checkAdmin(){
  $('login').style.display = 'none';
  $('app').style.display = 'block';
 
- await loadCategories();
- await loadProducts();
+await loadCategories();
+await loadSets();
+await loadProducts();
 
  return true;
 }
@@ -677,8 +896,9 @@ $('loginForm').addEventListener('submit',async e=>{
   $('login').style.display = 'none';
   $('app').style.display = 'block';
 
-  await loadCategories();
-  await loadProducts();
+await loadCategories();
+await loadSets();
+await loadProducts();
 
  }catch(error){
   $('loginMessage').textContent = '로그인 실패: ' + error.message;
@@ -896,7 +1116,8 @@ function editProduct(id,data){
  $('price').value = p.price == null ? '' : formatLoveitPrice(p.price);
  $('category').value = p.category || '기타';
  $('status').value = p.status || '판매중';
-
+ $('productSet').value = p.set_id || '';
+ 
  syncPriceRequirement();
 
  $('featured').checked = !!p.is_featured;
@@ -998,6 +1219,8 @@ $('productForm').addEventListener('submit',async e=>{
    category:$('category').value,
    status:$('status').value,
    is_featured:$('featured').checked
+   set_id:$('productSet').value || null
+   set_id:null
   };
 
   if(imageUrl)payload.image_url = imageUrl;
@@ -1022,6 +1245,7 @@ $('productForm').addEventListener('submit',async e=>{
  }finally{
   $('saveBtn').disabled = false;
  }
+  $('productSet').value = '';
 });
 
 // 상품 삭제
