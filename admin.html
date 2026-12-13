@@ -1367,6 +1367,15 @@ function renderBulkItems(){
    </option>
   `).join('');
 
+ const setOptions = `
+  <option value="">일반 상품 (세트 미연결)</option>
+  ${setsCache.map(s=>`
+   <option value="${escapeHTML(s.id)}">
+    ${escapeHTML(s.name)}
+   </option>
+  `).join('')}
+ `;
+ 
  $('bulkList').innerHTML = bulkItems.map((item,index)=>`
   <div class="bulk-item">
    <img src="${item.preview}" alt="상품 사진">
@@ -1385,6 +1394,10 @@ function renderBulkItems(){
     <select data-bulk-category="${index}">
      ${categoryOptions}
     </select>
+
+<select data-bulk-set="${index}">
+ ${setOptions}
+</select>
 
     <input
      type="number"
@@ -1453,6 +1466,7 @@ $('bulkImages').addEventListener('change',async()=>{
     preview,
     name:'',
     category:$('category').value||'',
+    setId:'',
     price:'',
     status:'인식 중...'
    };
@@ -1503,13 +1517,18 @@ $('bulkList').addEventListener('input',e=>{
  }
 });
 
-// 카테고리 변경
+// 카테고리 및 세트 변경
 
 $('bulkList').addEventListener('change',e=>{
- const index = e.target.dataset.bulkCategory;
+ const categoryIndex = e.target.dataset.bulkCategory;
+ const setIndex = e.target.dataset.bulkSet;
 
- if(index!==undefined){
-  bulkItems[Number(index)].category = e.target.value;
+ if(categoryIndex!==undefined){
+  bulkItems[Number(categoryIndex)].category = e.target.value;
+ }
+
+ if(setIndex!==undefined){
+  bulkItems[Number(setIndex)].setId = e.target.value;
  }
 });
 
@@ -1634,6 +1653,7 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
     category:item.category,
     status:'판매중',
     is_featured:false,
+    set_id:item.setId || null,
     image_url:urlData.publicUrl
    };
 
