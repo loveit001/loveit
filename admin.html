@@ -568,6 +568,30 @@ function escapeHTML(value=''){
  }[c]));
 }
 
+// 상품명 중복 검사
+function normalizeProductName(name=''){
+ return String(name)
+  .normalize('NFKC')
+  .trim()
+  .replace(/\s+/g,' ')
+  .toLocaleLowerCase('ko');
+}
+
+function findDuplicateProduct(name, excludeId=''){
+ const normalized = normalizeProductName(name);
+
+ if(!normalized)return null;
+
+ return productsCache.find(product=>{
+  // 수정 중인 상품 자신은 검사에서 제외
+  if(excludeId && String(product.id)===String(excludeId)){
+   return false;
+  }
+
+  return normalizeProductName(product.name)===normalized;
+ }) || null;
+}
+ 
 // 카테고리 불러오기
 
 async function loadCategories(){
