@@ -815,6 +815,29 @@ function inferCategoryFromName(name=''){
  return matched || '기타';
 }
 
+
+// 상품명에 등록된 세트명이 포함되어 있는지 확인
+function inferSetFromName(name=''){
+ const text = String(name)
+  .normalize('NFKC')
+  .replace(/\s+/g,'')
+  .toLocaleLowerCase('ko');
+
+ // 이름이 긴 세트부터 우선 검색
+ const matched = [...setsCache]
+  .sort((a,b)=>b.name.length-a.name.length)
+  .find(s=>{
+   const setName = String(s.name)
+    .normalize('NFKC')
+    .replace(/\s+/g,'')
+    .toLocaleLowerCase('ko');
+
+   return setName && text.includes(setName);
+  });
+
+ return matched ? matched.id : '';
+}
+
 function findDuplicateProduct(name, excludeId=''){
  const normalized = normalizeProductName(name);
 
@@ -1439,11 +1462,19 @@ function renderBulkItems(){
   </div>
  `).join('');
 
+
  bulkItems.forEach((item,index)=>{
-  const category = document.querySelector(`[data-bulk-category="${index}"]`);
+  const category = document.querySelector(
+   `[data-bulk-category="${index}"]`
+  );
+  const set = document.querySelector(
+   `[data-bulk-set="${index}"]`
+  );
+
   if(category)category.value = item.category;
+  if(set)set.value = item.setId || '';
  });
-}
+
 
 // 사진 여러 장 선택
 
@@ -1500,6 +1531,7 @@ $('bulkImages').addEventListener('change',async()=>{
     item.name = name;
 
    item.category = inferCategoryFromName(name);
+   item.setId = inferSetFromName(name);
     
     item.status = name
      ? '상품명을 인식했어요. 확인해 주세요 ♡'
@@ -1535,6 +1567,7 @@ $('bulkList').addEventListener('input',e=>{
   const index = Number(nameIndex);
   bulkItems[index].name = e.target.value;
   bulkItems[index].category = inferCategoryFromName(e.target.value);
+  bulkItems[index].setId = inferSetFromName(e.target.value);
 
   // 이름 수정 시 카테고리 선택창도 자동 갱신
   const categorySelect = document.querySelector(
@@ -1551,6 +1584,13 @@ $('bulkList').addEventListener('input',e=>{
  }
 });
 
+  const setSelect = document.querySelector(
+   `[data-bulk-set="${index}"]`
+  );
+
+  if(setSelect){
+   setSelect.value = bulkItems[index].setId;
+  }
 
 // 카테고리 및 세트 변경
 
