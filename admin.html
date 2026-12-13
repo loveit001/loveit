@@ -461,9 +461,13 @@ textarea{
    
 <label>세트 연결</label>
 <select id="productSet">
+  <option value="__auto__">상품명으로 세트 자동 등록</option>
   <option value="">일반 상품 (세트 미연결)</option>
 </select>
-<p class="meta">세트에 포함할 상품이라면 해당 세트를 선택해 주세요.</p>
+<p class="meta">
+  상품명에 카테고리 앞부분으로 공통 이름이 있으면 자동으로 세트를 만들어요.
+  원하지 않으면 일반 상품을 선택해 주세요.
+</p>
 
    <label>판매 상태</label>
    <select id="status">
@@ -605,7 +609,8 @@ async function loadSets(){
 
  setsCache = data || [];
 
- $('productSet').innerHTML =
+$('productSet').innerHTML =
+  '<option value="__auto__">상품명으로 세트 자동 등록</option>' +
   '<option value="">일반 상품 (세트 미연결)</option>' +
   setsCache.map(s=>`
    <option value="${escapeHTML(s.id)}">
@@ -816,7 +821,75 @@ function inferCategoryFromName(name=''){
  return matched || '기타';
 }
 
+// 상품명에서 자동 세트명 추출
+// 예: 핑크 베리 코스튬 M → 핑크 베리
 
+function inferSetNameFromName(name=''){
+ const text = String(name)
+  .normalize('NFKC')
+  .replace(/\s+/g,' ')
+  .trim();
+
+ const categories = [...$('category').options]
+  .map(option=>option.value)
+  .filter(category=>category && category !== '기타')
+  .sort((a,b)=>b.length-a.length);
+
+ for(const category of categories){
+  const index = text.toLowerCase().indexOf(category.toLowerCase());
+
+  if(index > 0){
+   const setName = text
+    .slice(0,index)
+    .trim()
+    .replace(/[\s·\-–—_]+$/,'');
+
+   if(setName.length >= 2){
+    return setName;
+   }
+  }
+ }
+
+ return '';
+}
+
+
+// 기존 세트가 있으면 연결하고, 없으면 자동 생성
+async function getOrCreateSet(setName){
+ if(!setName) return null;
+
+ const normalized = value => String(value)
+  .normalize('NFKC')
+  .replace(/\s+/g,'')
+  .toLocaleLowerCase('ko');
+
+ const existing = setsCache.find(s=>
+  normalized(s.name) === normalized(setName)
+ );
+
+ if(existing){
+  return existing.id;
+ }
+
+ const {data,error} = await supabase
+  .from('product_sets')
+  .insert({
+   name:setName,
+   set_price:null,
+   sale_mode:'individual_and_set'
+  })
+  .select('*')
+  .single();
+
+ if(error) throw error;
+
+ setsCache.unshift(data);
+
+ await loadSets();
+
+ return data.id;
+}
+ 
 // 상품명에 등록된 세트명이 포함되어 있는지 확인
 function inferSetFromName(name=''){
  const text = String(name)
@@ -1258,17 +1331,29 @@ $('productForm').addEventListener('submit',async e=>{
   }
 
 
-  const payload = {
-   name,
-   description:$('description').value.trim(),
-   price:$('price').value.trim() === ''
-    ? null
-    : Math.round(Number($('price').value)*10000),
-   category:$('category').value,
-   status:$('status').value,
-   is_featured:$('featured').checked,
-   set_id:$('productSet').value || null
-  };
+const selectedSet = $('productSet').value;
+
+let finalSetId = null;
+
+if(selectedSet === '__auto__'){
+ const inferredSetName = inferSetNameFromName(name);
+
+ finalSetId = await getOrCreateSet(inferredSetName);
+}else{
+ finalSetId = selectedSet || null;
+}
+
+const payload = {
+ name,
+ description:$('description').value.trim(),
+ price:$('price').value.trim() === ''
+  ? null
+  : Math.round(Number($('price').value)*10000),
+ category:$('category').value,
+ status:$('status').value,
+ is_featured:$('featured').checked,
+ set_id:finalSetId
+};
 
 
   if(imageUrl)payload.image_url = imageUrl;
@@ -1415,7 +1500,8 @@ function renderBulkItems(){
    </option>
   `).join('');
 
- const setOptions = `
+const setOptions = `
+  <option value="__auto__">상품명으로 세트 자동 등록</option>
   <option value="">일반 상품 (세트 미연결)</option>
   ${setsCache.map(s=>`
    <option value="${escapeHTML(s.id)}">
@@ -1524,7 +1610,7 @@ $('bulkImages').addEventListener('change',async()=>{
     preview,
     name:'',
     category:$('category').value || '',
-    setId:'',
+    setId:'__auto__',
     price:'',
     status:'인식 중...'
    };
@@ -1537,7 +1623,7 @@ $('bulkImages').addEventListener('change',async()=>{
 
     item.name = name;
     item.category = inferCategoryFromName(name);
-    item.setId = inferSetFromName(name);
+    item.setId = '__auto__';
 
     item.status = name
      ? '상품명을 인식했어요. 확인해 주세요 ♡'
@@ -1574,7 +1660,7 @@ $('bulkList').addEventListener('input',e=>{
 
   bulkItems[index].name = e.target.value;
   bulkItems[index].category = inferCategoryFromName(e.target.value);
-  bulkItems[index].setId = inferSetFromName(e.target.value);
+  bulkItems[index].setId = '__auto__';
 
   const categorySelect = document.querySelector(
    `[data-bulk-category="${index}"]`
@@ -1728,18 +1814,28 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
     .from('product-images')
     .getPublicUrl(path);
 
-   const payload = {
-    name:item.name.trim(),
-    description:'',
-    price:item.price.trim()===''
-     ? null
-     : Math.round(Number(item.price)*10000),
-    category:item.category,
-    status:'판매중',
-    is_featured:false,
-    set_id:item.setId || null,
-    image_url:urlData.publicUrl
-   };
+let finalSetId = null;
+
+if(item.setId === '__auto__'){
+ const inferredSetName = inferSetNameFromName(item.name);
+
+ finalSetId = await getOrCreateSet(inferredSetName);
+}else{
+ finalSetId = item.setId || null;
+}
+
+const payload = {
+ name:item.name.trim(),
+ description:'',
+ price:item.price.trim()===''
+  ? null
+  : Math.round(Number(item.price)*10000),
+ category:item.category,
+ status:'판매중',
+ is_featured:false,
+ set_id:finalSetId,
+ image_url:urlData.publicUrl
+};
 
    const {error} = await supabase.from('products').insert(payload);
 
