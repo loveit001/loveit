@@ -1400,6 +1400,7 @@ async function recognizeItemName(file){
  }
 }
 
+
 // 일괄 등록 사진 목록 표시
 
 function renderBulkItems(){
@@ -1418,7 +1419,7 @@ function renderBulkItems(){
    </option>
   `).join('')}
  `;
- 
+
  $('bulkList').innerHTML = bulkItems.map((item,index)=>`
   <div class="bulk-item">
    <img src="${item.preview}" alt="상품 사진">
@@ -1438,9 +1439,9 @@ function renderBulkItems(){
      ${categoryOptions}
     </select>
 
-<select data-bulk-set="${index}">
- ${setOptions}
-</select>
+    <select data-bulk-set="${index}">
+     ${setOptions}
+    </select>
 
     <input
      type="number"
@@ -1462,18 +1463,20 @@ function renderBulkItems(){
   </div>
  `).join('');
 
-
  bulkItems.forEach((item,index)=>{
   const category = document.querySelector(
    `[data-bulk-category="${index}"]`
   );
+
   const set = document.querySelector(
    `[data-bulk-set="${index}"]`
   );
 
-  if(category)category.value = item.category;
-  if(set)set.value = item.setId || '';
+  if(category) category.value = item.category;
+  if(set) set.value = item.setId || '';
  });
+
+}
 
 
 // 사진 여러 장 선택
@@ -1516,7 +1519,7 @@ $('bulkImages').addEventListener('change',async()=>{
     file,
     preview,
     name:'',
-    category:$('category').value||'',
+    category:$('category').value || '',
     setId:'',
     price:'',
     status:'인식 중...'
@@ -1529,10 +1532,9 @@ $('bulkImages').addEventListener('change',async()=>{
     const name = await recognizeItemName(file);
 
     item.name = name;
+    item.category = inferCategoryFromName(name);
+    item.setId = inferSetFromName(name);
 
-   item.category = inferCategoryFromName(name);
-   item.setId = inferSetFromName(name);
-    
     item.status = name
      ? '상품명을 인식했어요. 확인해 주세요 ♡'
      : '상품명을 찾지 못했어요. 직접 입력해 주세요.';
@@ -1556,8 +1558,8 @@ $('bulkImages').addEventListener('change',async()=>{
  }
 });
 
-// 상품명 및 가격 직접 수정
 
+// 상품명 및 가격 직접 수정
 
 $('bulkList').addEventListener('input',e=>{
  const nameIndex = e.target.dataset.bulkName;
@@ -1565,17 +1567,25 @@ $('bulkList').addEventListener('input',e=>{
 
  if(nameIndex!==undefined){
   const index = Number(nameIndex);
+
   bulkItems[index].name = e.target.value;
   bulkItems[index].category = inferCategoryFromName(e.target.value);
   bulkItems[index].setId = inferSetFromName(e.target.value);
 
-  // 이름 수정 시 카테고리 선택창도 자동 갱신
   const categorySelect = document.querySelector(
    `[data-bulk-category="${index}"]`
   );
 
+  const setSelect = document.querySelector(
+   `[data-bulk-set="${index}"]`
+  );
+
   if(categorySelect){
    categorySelect.value = bulkItems[index].category;
+  }
+
+  if(setSelect){
+   setSelect.value = bulkItems[index].setId || '';
   }
  }
 
@@ -1584,15 +1594,8 @@ $('bulkList').addEventListener('input',e=>{
  }
 });
 
-  const setSelect = document.querySelector(
-   `[data-bulk-set="${index}"]`
-  );
 
-  if(setSelect){
-   setSelect.value = bulkItems[index].setId;
-  }
-
-// 카테고리 및 세트 변경
+// 카테고리 및 세트 직접 변경
 
 $('bulkList').addEventListener('change',e=>{
  const categoryIndex = e.target.dataset.bulkCategory;
@@ -1607,6 +1610,7 @@ $('bulkList').addEventListener('change',e=>{
  }
 });
 
+
 // 일괄 등록 사진 개별 제외
 
 $('bulkList').addEventListener('click',e=>{
@@ -1616,7 +1620,7 @@ $('bulkList').addEventListener('click',e=>{
 
  const item = bulkItems[Number(index)];
 
- if(item)URL.revokeObjectURL(item.preview);
+ if(item) URL.revokeObjectURL(item.preview);
 
  bulkItems.splice(Number(index),1);
 
@@ -1625,6 +1629,7 @@ $('bulkList').addEventListener('click',e=>{
  $('bulkProgress').textContent =
   `${bulkItems.length}개의 상품 사진이 남아 있어요.`;
 });
+
 
 // 사진 속 상품 일괄 등록
 
