@@ -581,6 +581,14 @@ const $ = id => document.getElementById(id);
 
 let currentSession = null;
 let productsCache = [];
+
+productsCache = data || [];
+
+// 상품 목록이 갱신되면 세트 목록도 다시 표시
+renderSetList();
+
+await loadInterestCounts();
+ 
 let interestCounts = {};
 
 
@@ -737,13 +745,16 @@ $('setForm').addEventListener('submit',async e=>{
 
   if(result.error)throw result.error;
 
-  $('setMessage').textContent = id
-   ? '세트 정보를 수정했어요 ♡'
-   : '새 세트를 만들었어요 ♡';
+const successMessage = id
+ ? '세트 정보를 수정했어요 ♡'
+ : '새 세트를 만들었어요 ♡';
 
-  resetSetForm();
-  await loadSets();
-  await loadProducts();
+resetSetForm();
+
+await loadSets();
+await loadProducts();
+
+$('setMessage').textContent = successMessage;
 
  }catch(error){
   $('setMessage').textContent = '저장 실패: '+error.message;
