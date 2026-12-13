@@ -581,15 +581,9 @@ const $ = id => document.getElementById(id);
 
 let currentSession = null;
 let productsCache = [];
-
-productsCache = data || [];
-
-// 상품 목록이 갱신되면 세트 목록도 다시 표시
-renderSetList();
-
-await loadInterestCounts();
- 
 let interestCounts = {};
+
+let setsCache = [];
 
 
 let setsCache = [];
@@ -1133,9 +1127,12 @@ async function loadProducts(){
   return;
  }
 
- productsCache = data || [];
+productsCache = data || [];
 
- await loadInterestCounts();
+// 상품 목록이 갱신되면 세트 목록도 다시 표시
+renderSetList();
+
+await loadInterestCounts();
 
  if(!productsCache.length){
   $('productList').innerHTML = '<div id="empty">아직 등록된 상품이 없어요 ♡</div>';
