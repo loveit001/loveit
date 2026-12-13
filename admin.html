@@ -795,6 +795,26 @@ function normalizeProductName(name=''){
   .toLocaleLowerCase('ko');
 }
 
+ 
+// 상품명에 포함된 카테고리 자동 분류
+function inferCategoryFromName(name=''){
+ const text = String(name).normalize('NFKC').toLowerCase();
+
+ // 실제 등록된 카테고리 목록에서 검색
+ const categories = [...$('category').options]
+  .map(option=>option.value)
+  .filter(category=>category && category !== '기타')
+  .sort((a,b)=>b.length-a.length);
+
+ // 상품명에 카테고리 이름이 포함되어 있는지 확인
+ const matched = categories.find(category=>
+  text.includes(category.toLowerCase())
+ );
+
+ // 일치하는 카테고리가 없으면 기타
+ return matched || '기타';
+}
+
 function findDuplicateProduct(name, excludeId=''){
  const normalized = normalizeProductName(name);
 
@@ -1479,6 +1499,8 @@ $('bulkImages').addEventListener('change',async()=>{
 
     item.name = name;
 
+   item.category = inferCategoryFromName(name);
+    
     item.status = name
      ? '상품명을 인식했어요. 확인해 주세요 ♡'
      : '상품명을 찾지 못했어요. 직접 입력해 주세요.';
@@ -1504,18 +1526,31 @@ $('bulkImages').addEventListener('change',async()=>{
 
 // 상품명 및 가격 직접 수정
 
+
 $('bulkList').addEventListener('input',e=>{
  const nameIndex = e.target.dataset.bulkName;
  const priceIndex = e.target.dataset.bulkPrice;
 
  if(nameIndex!==undefined){
-  bulkItems[Number(nameIndex)].name = e.target.value;
+  const index = Number(nameIndex);
+  bulkItems[index].name = e.target.value;
+  bulkItems[index].category = inferCategoryFromName(e.target.value);
+
+  // 이름 수정 시 카테고리 선택창도 자동 갱신
+  const categorySelect = document.querySelector(
+   `[data-bulk-category="${index}"]`
+  );
+
+  if(categorySelect){
+   categorySelect.value = bulkItems[index].category;
+  }
  }
 
  if(priceIndex!==undefined){
   bulkItems[Number(priceIndex)].price = e.target.value;
  }
 });
+
 
 // 카테고리 및 세트 변경
 
