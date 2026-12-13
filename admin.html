@@ -1210,6 +1210,7 @@ $('productForm').addEventListener('submit',async e=>{
    imageUrl = urlData.publicUrl;
   }
 
+
   const payload = {
    name,
    description:$('description').value.trim(),
@@ -1218,10 +1219,10 @@ $('productForm').addEventListener('submit',async e=>{
     : Math.round(Number($('price').value)*10000),
    category:$('category').value,
    status:$('status').value,
-   is_featured:$('featured').checked
+   is_featured:$('featured').checked,
    set_id:$('productSet').value || null
-   set_id:null
   };
+
 
   if(imageUrl)payload.image_url = imageUrl;
 
