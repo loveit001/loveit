@@ -364,6 +364,100 @@ footer {
   color:#9b9e98;
 }
 
+/* 세트 상품 영역 */
+.set-group {
+  grid-column:1 / -1;
+  min-width:0;
+  margin-bottom:12px;
+}
+
+.set-heading {
+  background:linear-gradient(120deg,#eaf2f6,#fffaf1);
+  border:1px solid #dce7ed;
+  border-radius:17px;
+  padding:17px 20px;
+  margin-bottom:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.set-heading-info {
+  min-width:0;
+}
+
+.set-label {
+  display:inline-block;
+  background:#dceaf3;
+  color:#66869e;
+  padding:4px 11px;
+  border-radius:15px;
+  font-size:17px;
+  margin-bottom:5px;
+}
+
+.set-title {
+  font-size:25px;
+  color:#536574;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+.set-price {
+  color:#789bb5;
+  font-size:23px;
+  font-weight:bold;
+  margin-top:3px;
+}
+
+.set-buy-btn {
+  border:0;
+  border-radius:18px;
+  background:#789bb5;
+  color:white;
+  padding:10px 17px;
+  font-size:18px;
+  white-space:nowrap;
+}
+
+.set-products {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px;
+}
+
+@media (min-width:601px) and (max-width:1100px) {
+  .set-products {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+  }
+}
+
+@media (max-width:760px) {
+  .set-products {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:11px;
+  }
+
+  .set-heading {
+    padding:14px;
+  }
+
+  .set-title {
+    font-size:21px;
+  }
+
+  .set-price {
+    font-size:20px;
+  }
+
+  .set-buy-btn {
+    font-size:16px;
+  }
+}
+
 /* HOT 배지 */
 .hot-badge {
   position:absolute;
@@ -1067,8 +1161,13 @@ if (!visitorId) {
 let currentVisitorId = null;
 
 let products = [];
+let productSets = [];
 let notifications = [];
 let interactionCounts = {};
+
+let setCart = JSON.parse(
+  localStorage.getItem('loveitSetCart') || '[]'
+).map(String);
 
 let category = '전체';
 
@@ -1200,6 +1299,21 @@ async function recordInteraction(productId, action) {
   render();
 }
 
+  // 세트 목록 불러오기
+async function loadProductSets() {
+  const { data, error } = await supabase
+    .from('product_sets')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('세트 불러오기 실패:', error);
+    productSets = [];
+    return;
+  }
+
+  productSets = data || [];
+}
 
 // 상품 불러오기
 async function loadProducts() {
@@ -1230,9 +1344,66 @@ async function loadProducts() {
 }
 
 
+
+// 상품 카드 만들기
+function renderProductCard(p, setMode = '') {
+  const set = productSets.find(s => String(s.id) === String(p.set_id));
+  const isSetOnly = set && set.sale_mode === 'set_only';
+
+  return `
+    <article class="product">
+
+      ${hotIds.has(String(p.id))
+        ? '<span class="hot-badge">HOT 🔥</span>'
+        : ''}
+
+      <button class="heart ${
+        favorites.includes(String(p.id)) ? 'on' : ''
+      }" data-fav="${escapeHTML(p.id)}">
+        ${favorites.includes(String(p.id)) ? '♥' : '♡'}
+      </button>
+
+      <div class="photo">
+        ${p.image_url
+          ? `<img src="${escapeHTML(p.image_url)}"
+              alt="${escapeHTML(p.name)}"
+              style="width:100%;height:100%;object-fit:cover">`
+          : '🐰'}
+      </div>
+
+      <div class="info">
+        <div class="name">${escapeHTML(p.name)}</div>
+
+        ${p.price !== null && p.price !== ''
+          ? `<div class="price">${formatLoveitPrice(p.price)}</div>`
+          : ''}
+
+        <div class="status">
+          ${escapeHTML(p.status || '판매중')}
+        </div>
+
+        ${p.description
+          ? `<div class="status">${escapeHTML(p.description)}</div>`
+          : ''}
+
+        ${p.status === '판매중' && !isSetOnly
+          ? `<button data-cart="${escapeHTML(p.id)}"
+              style="margin-top:12px;border:0;border-radius:18px;
+              background:#f8e9e4;color:#a96f7e;
+              padding:8px 12px;font-size:12px">
+              장바구니 담기
+            </button>`
+          : isSetOnly && p.status === '판매중'
+            ? '<div class="status">세트 전용 상품</div>'
+            : ''}
+      </div>
+    </article>
+  `;
+}
+
+
 // 상품 목록 표시
 function render() {
-
   const rankedProducts = products
     .map(p => ({
       id: String(p.id),
@@ -1258,12 +1429,11 @@ function render() {
     .value.trim().toLowerCase();
 
   const list = products.filter(p => {
-
-const categoryMatch =
-  category === '전체' ||
-  (category === '미판매'
-    ? p.status === '미판매'
-    : p.category === category);
+    const categoryMatch =
+      category === '전체' ||
+      (category === '미판매'
+        ? p.status === '미판매'
+        : p.category === category);
 
     const searchMatch =
       !q || String(p.name).toLowerCase().includes(q);
@@ -1284,61 +1454,73 @@ const categoryMatch =
     return;
   }
 
-  grid.innerHTML = list.map(p => `
-    <article class="product">
+  // 세트별로 상품 묶기
+  const renderedSets = new Set();
+  const blocks = [];
 
-      ${hotIds.has(String(p.id))
-        ? '<span class="hot-badge">HOT 🔥</span>'
-        : ''}
+  list.forEach(p => {
+    const set = productSets.find(
+      s => String(s.id) === String(p.set_id)
+    );
 
-      <button class="heart ${
-        favorites.includes(String(p.id)) ? 'on' : ''
-      }" data-fav="${escapeHTML(p.id)}">
-        ${favorites.includes(String(p.id)) ? '♥' : '♡'}
-      </button>
+    // 세트에 속하지 않은 일반 상품
+    if (!set) {
+      blocks.push(renderProductCard(p));
+      return;
+    }
 
-      <div class="photo">
-        ${p.image_url
-          ? `<img src="${escapeHTML(p.image_url)}"
-              alt="${escapeHTML(p.name)}"
-              style="width:100%;height:100%;object-fit:cover">`
-          : '🐰'}
-      </div>
+    const setId = String(set.id);
 
-      <div class="info">
-        <div class="name">${escapeHTML(p.name)}</div>
+    // 이미 표시한 세트는 건너뛰기
+    if (renderedSets.has(setId)) return;
 
-      ${p.price !== null && p.price !== ''
-  ? `<div class="price">${formatLoveitPrice(p.price)}</div>`
-  : ''}
+    renderedSets.add(setId);
 
-        <div class="status">
-          ${escapeHTML(p.status || '판매중')}
+    const setProducts = list.filter(
+      item => String(item.set_id) === setId
+    );
+
+    blocks.push(`
+      <section class="set-group">
+
+        <div class="set-heading">
+          <div class="set-heading-info">
+            <div class="set-label">♡ LOVEIT SET ♡</div>
+
+            <div class="set-title">
+              ${escapeHTML(set.name)}
+            </div>
+
+            <div class="set-price">
+              세트 가격 ${formatLoveitPrice(set.set_price)}
+            </div>
+
+            <div class="status">
+              ${set.sale_mode === 'set_only'
+                ? '세트로만 구매할 수 있어요'
+                : '개별 구매도 가능해요'}
+            </div>
+          </div>
         </div>
 
-        ${p.description
-          ? `<div class="status">${escapeHTML(p.description)}</div>`
-          : ''}
+        <div class="set-products">
+          ${setProducts.map(item => renderProductCard(item)).join('')}
+        </div>
 
-        ${p.status === '판매중'
-          ? `<button data-cart="${escapeHTML(p.id)}"
-              style="margin-top:12px;border:0;border-radius:18px;
-              background:#f8e9e4;color:#a96f7e;
-              padding:8px 12px;font-size:12px">
-              장바구니 담기
-            </button>`
-          : ''}
-      </div>
+      </section>
+    `);
+  });
 
-    </article>
-  `).join('');
+  grid.innerHTML = blocks.join('');
 
+  // 찜하기 버튼
   grid.querySelectorAll('[data-fav]').forEach(btn => {
     btn.addEventListener('click', () => {
       toggleFav(btn.dataset.fav);
     });
   });
 
+  // 개별 장바구니 버튼
   grid.querySelectorAll('[data-cart]').forEach(btn => {
     btn.addEventListener('click', () => {
       addCart(btn.dataset.cart);
