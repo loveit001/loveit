@@ -951,8 +951,23 @@ $('productForm').addEventListener('submit',async e=>{
 
  if(!name)return;
 
+ // 기존 상품과 이름 중복 검사
+ const duplicate = findDuplicateProduct(name,id);
+
+ if(duplicate){
+  message(
+   `이미 등록된 상품이에요 ♡\n`+
+   `기존 상품명: ${duplicate.name}\n`+
+   `판매 상태: ${duplicate.status}\n\n`+
+   `기존 상품을 수정하거나 다른 상품명을 입력해 주세요.`,
+   true
+  );
+  return;
+ }
+
  $('saveBtn').disabled = true;
  message('저장하고 있어요...');
+
 
  try{
   let imageUrl = null;
@@ -1315,6 +1330,41 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
   return;
  }
 
+  // 기존 상품 및 일괄 등록 목록 내부 중복 검사
+ const duplicateNames = [];
+ const checkedNames = new Set();
+
+ for(const item of bulkItems){
+  const normalized = normalizeProductName(item.name);
+
+  const existing = findDuplicateProduct(item.name);
+
+  if(existing){
+   duplicateNames.push(
+    `${item.name} → 기존 상품: ${existing.name}`
+   );
+   continue;
+  }
+
+  if(checkedNames.has(normalized)){
+   duplicateNames.push(
+    `${item.name} → 이번 일괄 등록 목록에 같은 이름이 있어요.`
+   );
+   continue;
+  }
+
+  checkedNames.add(normalized);
+ }
+
+ if(duplicateNames.length){
+  alert(
+   '중복된 상품명이 발견되어 등록을 중단했어요. ♡\n\n'+
+   duplicateNames.join('\n')+
+   '\n\n상품명을 확인하고 다시 등록해 주세요.'
+  );
+  return;
+ }
+ 
  if(bulkItems.some(item=>
   item.price.trim()!=='' &&
   (!Number.isFinite(Number(item.price)) || Number(item.price)<0)
