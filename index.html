@@ -1346,7 +1346,7 @@ async function loadProducts() {
 
 
 // 상품 카드 만들기
-function renderProductCard(p, setMode = '') {
+function renderProductCard(p, hotIds) {
   const set = productSets.find(s => String(s.id) === String(p.set_id));
   const isSetOnly = set && set.sale_mode === 'set_only';
 
@@ -1465,7 +1465,7 @@ function render() {
 
     // 세트에 속하지 않은 일반 상품
     if (!set) {
-      blocks.push(renderProductCard(p));
+    blocks.push(renderProductCard(p, hotIds));
       return;
     }
 
@@ -1504,7 +1504,7 @@ function render() {
         </div>
 
         <div class="set-products">
-          ${setProducts.map(item => renderProductCard(item)).join('')}
+        ${setProducts.map(item => renderProductCard(item, hotIds)).join('')}
         </div>
 
       </section>
@@ -2021,6 +2021,7 @@ ensureAnonymousLogin()
   .then(async () => {
     await loadFavorites();
     await loadNotifications();
+    await loadProductSets();
     await loadProducts();
   })
   .catch(error => {
