@@ -429,6 +429,9 @@ textarea{
 
   <div class="divider" style="border-top:1px solid #f3eae5;margin:22px 0"></div>
   <h2>등록된 세트</h2>
+ <button type="button" id="cleanupSingleSetsBtn" class="btn-secondary">
+  1개짜리 세트 정리하기
+</button>
   <div id="setList">세트를 불러오는 중이에요...</div>
 </section>
 
@@ -607,6 +610,69 @@ async function loadSets(){
   return;
  }
 
+async function cleanupSingleProductSets(){
+  try {
+    const { data: products, error } = await supabase
+      .from('products')
+      .select('id, set_id')
+      .not('set_id', 'is', null);
+
+    if(error) throw error;
+
+    const grouped = {};
+
+    (products || []).forEach(product => {
+      if(!grouped[product.set_id]){
+        grouped[product.set_id] = [];
+      }
+      grouped[product.set_id].push(product);
+    });
+
+    const singleSets = Object.entries(grouped)
+      .filter(([setId, items]) => items.length === 1);
+
+    if(singleSets.length === 0){
+      alert('정리할 1개짜리 세트가 없어요 🫶🏻');
+      return;
+    }
+
+    const confirmed = confirm(
+      `상품이 1개만 남은 세트 ${singleSets.length}개를 정리할까요?\n\n` +
+      '해당 상품은 일반 상품으로 변경되며, 상품 자체는 삭제되지 않아요.'
+    );
+
+    if(!confirmed) return;
+
+    for(const [setId, items] of singleSets){
+      const { error: updateError } = await supabase
+        .from('products')
+        .update({ set_id: null })
+        .eq('id', items[0].id);
+
+      if(updateError) throw updateError;
+
+      const { error: deleteError } = await supabase
+        .from('product_sets')
+        .delete()
+        .eq('id', setId);
+
+      if(deleteError) throw deleteError;
+    }
+
+    await loadSets();
+    await loadProducts();
+
+    alert(`총 ${singleSets.length}개의 세트를 정리했어요! 🐰`);
+
+  } catch(error) {
+    alert('세트 정리 실패: ' + error.message);
+  }
+}
+
+ document
+  .getElementById('cleanupSingleSetsBtn')
+  ?.addEventListener('click', cleanupSingleProductSets);
+ 
  setsCache = data || [];
 
 $('productSet').innerHTML =
@@ -1196,6 +1262,41 @@ async function loadProducts(){
   return;
  }
 
+// 구성 상품이 1개 이하로 남으면 세트 자동 해제
+async function cleanupSetIfSingle(setId){
+ if(!setId) return;
+
+ const {data,error} = await supabase
+  .from('products')
+  .select('id')
+  .eq('set_id',setId);
+
+ if(error) throw error;
+
+ const remaining = data || [];
+
+ // 상품이 2개 이상이면 세트 유지
+ if(remaining.length >= 2) return;
+
+ // 상품이 하나 남았다면 일반 상품으로 변경
+ if(remaining.length === 1){
+  const {error:updateError} = await supabase
+   .from('products')
+   .update({set_id:null})
+   .eq('id',remaining[0].id);
+
+  if(updateError) throw updateError;
+ }
+
+ // 빈 세트 또는 상품 하나만 남은 세트 삭제
+ const {error:deleteError} = await supabase
+  .from('product_sets')
+  .delete()
+  .eq('id',setId);
+
+ if(deleteError) throw deleteError;
+}
+ 
 productsCache = data || [];
 
 // 상품 목록이 갱신되면 세트 목록도 다시 표시
@@ -1306,6 +1407,12 @@ $('productForm').addEventListener('submit',async e=>{
   return;
  }
 
+const previousProduct = id
+ ? productsCache.find(p=>String(p.id)===String(id))
+ : null;
+
+const previousSetId = previousProduct?.set_id || null;
+ 
  $('saveBtn').disabled = true;
  message('저장하고 있어요...');
 
@@ -1368,10 +1475,17 @@ const payload = {
 
   if(result.error)throw result.error;
 
-  message(id?'상품을 수정했어요 ♡':'상품을 등록했어요 ♡');
+message(id?'상품을 수정했어요 ♡':'상품을 등록했어요 ♡');
 
-  resetForm();
-  await loadProducts();
+// 기존 세트에서 상품이 빠졌다면 구성 상품 수 확인
+if(previousSetId && previousSetId !== finalSetId){
+ await cleanupSetIfSingle(previousSetId);
+}
+
+resetForm();
+
+await loadSets();
+await loadProducts();
 
  }catch(error){
   message('저장 실패: '+error.message,true);
@@ -1384,14 +1498,35 @@ const payload = {
 // 상품 삭제
 
 async function deleteProduct(id){
- if(!confirm('이 상품을 정말 삭제할까요?'))return;
+ if(!confirm('이 상품을 정말 삭제할까요?')) return;
 
- const {error} = await supabase.from('products').delete().eq('id',id);
+ const product = productsCache.find(
+  p=>String(p.id)===String(id)
+ );
+
+ const oldSetId = product?.set_id || null;
+
+ const {error} = await supabase
+  .from('products')
+  .delete()
+  .eq('id',id);
 
  if(error){
   alert('삭제 실패: '+error.message);
   return;
  }
+
+ try{
+  await cleanupSetIfSingle(oldSetId);
+  await loadSets();
+  await loadProducts();
+
+ }catch(error){
+  alert('상품은 삭제했지만 세트 정리 중 오류가 발생했어요: '+error.message);
+  await loadSets();
+  await loadProducts();
+ }
+}
 
  await loadProducts();
 }
