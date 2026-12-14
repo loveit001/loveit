@@ -99,60 +99,43 @@ textarea{resize:vertical;min-height:75px}
  <h1>Admin village 🐰</h1>
  <p class="sub">러빗 상점의 상품을 관리하는 공간이에요.</p>
 
-create table if not exists public.shop_notice (
-  id integer primary key default 1 check (id = 1),
-  content text not null default '',
-  is_visible boolean not null default true,
-  updated_at timestamptz not null default now()
-);
-
-alter table public.shop_notice enable row level security;
-
-drop policy if exists "Anyone can view shop notice"
-on public.shop_notice;
-
-create policy "Anyone can view shop notice"
-on public.shop_notice
-for select
-to anon, authenticated
-using (true);
-
-drop policy if exists "Admin can insert shop notice"
-on public.shop_notice;
-
-create policy "Admin can insert shop notice"
-on public.shop_notice
-for insert
-to authenticated
-with check (
-  auth.uid() = 'e5d0b31f-6628-42f6-bfcc-4905442aa541'::uuid
-);
-
-drop policy if exists "Admin can update shop notice"
-on public.shop_notice;
-
-create policy "Admin can update shop notice"
-on public.shop_notice
-for update
-to authenticated
-using (
-  auth.uid() = 'e5d0b31f-6628-42f6-bfcc-4905442aa541'::uuid
-)
-with check (
-  auth.uid() = 'e5d0b31f-6628-42f6-bfcc-4905442aa541'::uuid
-);
-
-grant select on public.shop_notice to anon, authenticated;
-grant insert, update on public.shop_notice to authenticated;
-
-insert into public.shop_notice (id, content, is_visible)
-values (
-  1,
-  E'📮 Loveit notice\n\n♡ 여러개 구매시 개별가 조율 가능해요 ⛄️\n♡ 편하게 문의주세요 😊\n\n🔔 Loveit 찜 상품 알림 서비스 ✨\n♡ 가격이 인하되면 알려드려요 🫶🏻\n♡ 미판매에서 판매중으로 변경되면 알려드려요 🫶🏻\n♡ 다른 사람이 장바구니에 담으면 알려드려요 🫶🏻\n\n※ 사이트를 다시 방문했을 때 알림 버튼에서 확인할 수 있어요 !',
-  true
-)
-on conflict (id) do nothing;
  
+<!-- 공지사항 관리 -->
+<section class="panel">
+  <h2>♡ 홈페이지 공지사항 관리</h2>
+  <p class="sub">저장하면 판매 사이트의 공지사항에 바로 반영돼요.</p>
+
+  <label for="noticeContent">공지사항 내용</label>
+  <textarea
+    id="noticeContent"
+    rows="10"
+    placeholder="홈페이지에 표시할 공지사항을 입력해 주세요."
+  ></textarea>
+
+  <label style="display:flex;align-items:center;gap:8px;">
+    <input
+      id="noticeVisible"
+      type="checkbox"
+      checked
+      style="width:auto;"
+    >
+    홈페이지에 공지사항 표시하기
+  </label>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="btn"
+      id="noticeSaveBtn"
+    >
+      공지사항 저장하기 ♡
+    </button>
+  </div>
+
+  <div id="noticeMessage" class="meta"></div>
+</section>
+
+
  <!-- 세트 관리 -->
  <section class="panel">
   <h2>♡ 세트 관리</h2>
