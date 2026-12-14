@@ -426,17 +426,20 @@ textarea{
 
   <h2>등록된 세트</h2>
 
-  <button type="button" id="cleanupSingleSetsBtn" class="btn secondary">
-   1개짜리 세트 정리하기
-  </button>
+<div class="search-wrap">
+  <input
+    id="setSearch"
+    type="search"
+    placeholder="세트명 또는 구성 상품명 검색 🔎"
+    autocomplete="off"
+  >
+</div>
 
-  <p class="meta">
-   상품이 1개만 남은 세트를 정리해요.
-   해당 상품은 일반 상품으로 남고, 상품이 2개 이상인 세트는 유지돼요.
-  </p>
+<button type="button" id="cleanupSingleSetsBtn" class="btn secondary">
+  1개짜리 세트 정리하기
+</button>
 
-  <div id="setList">세트를 불러오는 중이에요...</div>
- </section>
+<div id="setList">세트를 불러오는 중이에요...</div>
 
  <!-- 상품 등록 -->
 
@@ -666,16 +669,129 @@ async function loadSets(){
 // 세트 목록 표시
 
 function renderSetList(){
- if(!setsCache.length){
-  $('setList').innerHTML =
-   '<div id="empty">아직 등록된 세트가 없어요 ♡</div>';
-  return;
- }
 
- $('setList').innerHTML = setsCache.map(s=>{
+ const searchText = $('setSearch').value
+  .trim()
+  .toLocaleLowerCase('ko');
+
+ const filteredSets = setsCache.filter(s=>{
   const items = productsCache.filter(
    p=>String(p.set_id)===String(s.id)
   );
+
+  const setNameMatch = String(s.name || '')
+   .toLocaleLowerCase('ko')
+   .includes(searchText);
+
+  const productNameMatch = items.some(p=>
+   String(p.name || '')
+    .toLocaleLowerCase('ko')
+    .includes(searchText)
+  );
+
+  return setNameMatch || productNameMatch;
+ });
+
+ if(!filteredSets.length){
+  $('setList').innerHTML =
+   `<div id="empty">${
+    searchText
+     ? '검색 결과가 없어요 ♡'
+     : '아직 등록된 세트가 없어요 ♡'
+   }</div>`;
+  return;
+ }
+
+ $('setList').innerHTML = filteredSets.map(s=>{
+  const items = productsCache.filter(
+   p=>String(p.set_id)===String(s.id)
+  );
+
+  return `
+   <div class="product">
+    <div class="pinfo">
+     <div class="pname">${escapeHTML(s.name)}</div>
+
+     <div class="meta">
+      세트 가격:
+      ${s.set_price == null
+       ? '미입력'
+       : formatSetPrice(s.set_price)}
+      ·
+      ${s.sale_mode === 'set_only'
+       ? '세트 전용 판매'
+       : '개별 + 세트 판매'}
+     </div>
+
+     <div class="meta">구성 상품 ${items.length}개</div>
+
+     <div class="meta">
+      ${items.map(p=>escapeHTML(p.name)).join(' · ')
+       || '아직 연결된 상품이 없어요.'}
+     </div>
+    </div>
+
+    <div class="pactions">
+     <button
+      class="btn secondary"
+      type="button"
+      data-set-edit="${escapeHTML(s.id)}"
+     >수정</button>
+
+     <button
+      class="btn danger"
+      type="button"
+      data-set-delete="${escapeHTML(s.id)}"
+     >삭제</button>
+    </div>
+   </div>
+  `;
+ }).join('');
+
+ $('setList').querySelectorAll('[data-set-edit]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   const s = setsCache.find(
+    x=>String(x.id)===btn.dataset.setEdit
+   );
+
+   if(!s)return;
+
+   $('setId').value = s.id;
+   $('setName').value = s.name;
+   $('setPrice').value = formatSetPrice(s.set_price);
+   $('setSaleMode').value = s.sale_mode;
+   $('setSaveBtn').textContent = '세트 수정하기 ♡';
+
+   $('setForm').scrollIntoView({behavior:'smooth'});
+  });
+ });
+
+ $('setList').querySelectorAll('[data-set-delete]').forEach(btn=>{
+  btn.addEventListener('click',async()=>{
+   const id = btn.dataset.setDelete;
+
+   const s = setsCache.find(x=>String(x.id)===id);
+   if(!s)return;
+
+   if(!confirm(
+    `"${s.name}" 세트를 삭제할까요?\n연결된 상품은 일반 상품으로 남습니다.`
+   ))return;
+
+   const {error} = await supabase
+    .from('product_sets')
+    .delete()
+    .eq('id',id);
+
+   if(error){
+    alert('세트 삭제 실패: '+error.message);
+    return;
+   }
+
+   await loadSets();
+   await loadProducts();
+  });
+ });
+}
 
   return `
    <div class="product">
@@ -1690,6 +1806,8 @@ $('sortProducts').addEventListener('change',renderProducts);
 
 $('productSearch').addEventListener('input',renderProducts);
 
+// 세트명 및 구성 상품명 실시간 검색
+$('setSearch').addEventListener('input',renderSetList);
 
 // ==================================
 // 사진 여러 장 상품명 자동 인식
