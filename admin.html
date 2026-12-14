@@ -955,15 +955,38 @@ function normalizeProductName(name=''){
 }
 
 function inferCategoryFromName(name=''){
- const text=String(name).normalize('NFKC').toLowerCase();
+ const text=String(name)
+  .normalize('NFKC')
+  .toLocaleLowerCase('ko')
+  .replace(/\s+/g,'');
 
  const categories=[...$('category').options]
   .map(o=>o.value)
   .filter(c=>c&&c!=='기타')
   .sort((a,b)=>b.length-a.length);
 
- return categories.find(c=>text.includes(c.toLowerCase()))||'기타';
+ const matched=categories.find(category=>{
+  const keyword=String(category)
+   .normalize('NFKC')
+   .toLocaleLowerCase('ko')
+   .replace(/\s+/g,'');
+
+  return text.includes(keyword);
+ });
+
+ return matched||'기타';
 }
+
+// 일반 상품명 입력 시 카테고리 자동 선택
+$('name').addEventListener('input',()=>{
+ const name=$('name').value.trim();
+
+ if(!name)return;
+
+ const category=inferCategoryFromName(name);
+
+ $('category').value=category;
+});
 
 function inferSetNameFromName(name=''){
  const text=String(name)
