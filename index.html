@@ -355,6 +355,7 @@ footer {
   font-size:19.5px;
   line-height:2;
   overflow-wrap:anywhere;
+  white-space:pre-wrap;
 }
 
 .empty {
@@ -2086,6 +2087,39 @@ window.readNotification = readNotification;
 window.deleteNotification = deleteNotification;
 window.deleteAllNotifications = deleteAllNotifications;
 
+// ------------------------------
+// 홈페이지 공지사항 불러오기
+// ------------------------------
+
+async function loadShopNotice() {
+  const noticeElement = document.getElementById('notice');
+
+  const { data, error } = await supabase
+    .from('shop_notice')
+    .select('*')
+    .eq('id', 1)
+    .maybeSingle();
+
+  if (error) {
+    console.error('공지사항 불러오기 실패:', error);
+    noticeElement.textContent =
+      '공지사항을 불러오지 못했어요.';
+    return;
+  }
+
+  if (!data || !data.is_visible) {
+    noticeElement.style.display = 'none';
+    return;
+  }
+
+  noticeElement.style.display = 'block';
+
+  const content = String(data.content || '');
+
+  // HTML 태그가 실행되지 않도록 안전하게 표시
+  noticeElement.textContent = content;
+}
+  
 // 사이트 시작
 ensureAnonymousLogin()
   .then(async () => {
@@ -2093,6 +2127,7 @@ ensureAnonymousLogin()
     await loadNotifications();
     await loadProductSets();
     await loadProducts();
+    await loadShopNotice();
   })
   .catch(error => {
     console.error('방문자 로그인 실패:', error);
