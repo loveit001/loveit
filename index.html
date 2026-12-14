@@ -1026,6 +1026,28 @@ input:focus-visible {
     font-size:32px;
   }
 }
+
+
+/* 개별 상품 영역 반응형 */
+.individual-products {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
+@media (min-width:601px) and (max-width:1100px) {
+  .individual-products {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+  }
+}
+
+@media (max-width:760px) {
+  .individual-products {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:11px;
+  }
+}
+
+  
 </style>
 
 
@@ -1402,6 +1424,7 @@ function renderProductCard(p, hotIds) {
 }
 
 
+
 // 상품 목록 표시
 function render() {
   const rankedProducts = products
@@ -1428,6 +1451,7 @@ function render() {
     .getElementById('searchInput')
     .value.trim().toLowerCase();
 
+  // 카테고리, 검색어, 찜 목록 조건 적용
   const list = products.filter(p => {
     const categoryMatch =
       category === '전체' ||
@@ -1453,6 +1477,129 @@ function render() {
     updateCounts();
     return;
   }
+
+  // 실제 세트에 연결된 상품인지 확인
+  const validSetIds = new Set(
+    productSets.map(s => String(s.id))
+  );
+
+  // 1. 세트 상품만 따로 분류
+  const setBlocks = [];
+
+  productSets.forEach(set => {
+    const setId = String(set.id);
+
+    const setProducts = list.filter(
+      item => String(item.set_id) === setId
+    );
+
+    // 검색 및 카테고리 조건에 맞는 상품이 없으면 생략
+    if (!setProducts.length) return;
+
+    setBlocks.push(`
+      <section class="set-group">
+
+        <div class="set-heading">
+          <div class="set-heading-info">
+            <div class="set-label">♡ LOVEIT SET ♡</div>
+
+            <div class="set-title">
+              ${escapeHTML(set.name)}
+            </div>
+
+            <div class="set-price">
+              세트 가격 ${formatLoveitPrice(set.set_price)}
+            </div>
+
+            <div class="status">
+              ${set.sale_mode === 'set_only'
+                ? '세트로만 구매할 수 있어요'
+                : '개별 구매도 가능해요'}
+            </div>
+          </div>
+        </div>
+
+        <div class="set-products">
+          ${setProducts.map(item =>
+            renderProductCard(item, hotIds)
+          ).join('')}
+        </div>
+
+      </section>
+    `);
+  });
+
+  // 2. 세트에 속하지 않은 개별 상품만 분류
+  const individualProducts = list.filter(p =>
+    !p.set_id || !validSetIds.has(String(p.set_id))
+  );
+
+  // 3. 세트 영역과 개별 상품 영역을 완전히 분리
+  let html = '';
+
+  if (setBlocks.length) {
+    html += `
+      <div style="
+        grid-column:1/-1;
+        font-size:27px;
+        font-weight:bold;
+        color:#789bb5;
+        padding:5px 2px 0;
+        margin-bottom:3px;">
+        🎀 세트 상품
+      </div>
+    `;
+
+    html += setBlocks.join('');
+  }
+
+  if (individualProducts.length) {
+    html += `
+      <div style="
+        grid-column:1/-1;
+        font-size:27px;
+        font-weight:bold;
+        color:#789bb5;
+        padding:18px 2px 0;
+        margin-bottom:3px;
+        border-top:1px solid #e8e5dc;">
+        🧸 개별 상품
+      </div>
+    `;
+
+    html += `
+      <div style="
+        grid-column:1/-1;
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:20px;"
+        class="individual-products">
+        ${individualProducts.map(p =>
+          renderProductCard(p, hotIds)
+        ).join('')}
+      </div>
+    `;
+  }
+
+  grid.innerHTML = html;
+
+  // 찜하기 버튼
+  grid.querySelectorAll('[data-fav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleFav(btn.dataset.fav);
+    });
+  });
+
+  // 장바구니 버튼
+  grid.querySelectorAll('[data-cart]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      addCart(btn.dataset.cart);
+    });
+  });
+
+  updateCounts();
+}
+
 
   // 세트별로 상품 묶기
   const renderedSets = new Set();
