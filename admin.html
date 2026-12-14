@@ -64,7 +64,48 @@ textarea{resize:vertical;min-height:75px}
 .bulk-fields input,.bulk-fields select{padding:9px}
 .bulk-status{font-size:12px;color:#a97885}
 .bulk-remove{justify-self:start;border:0;border-radius:15px;padding:5px 10px;background:#f6ece7;color:#a97885;font-size:12px}
-@media(max-width:550px){
+
+
+/* 세트 및 상품 목록 내부 스크롤 */
+#setList,
+#productList {
+  max-height: 460px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 8px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #e8c5ce #fff8f5;
+}
+
+/* 스크롤바 디자인 */
+#setList::-webkit-scrollbar,
+#productList::-webkit-scrollbar {
+  width: 7px;
+}
+
+#setList::-webkit-scrollbar-track,
+#productList::-webkit-scrollbar-track {
+  background: #fff8f5;
+  border-radius: 10px;
+}
+
+#setList::-webkit-scrollbar-thumb,
+#productList::-webkit-scrollbar-thumb {
+  background: #e8c5ce;
+  border-radius: 10px;
+}
+
+/* 작은 화면에서는 목록 높이 조절 */
+@media(max-width:550px) {
+  #setList,
+  #productList {
+    max-height: 380px;
+  }
+}
+
+ 
+ @media(max-width:550px){
  .row{grid-template-columns:1fr}
  .panel{padding:17px}
  .product{align-items:flex-start;flex-wrap:wrap}
