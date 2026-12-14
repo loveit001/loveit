@@ -97,8 +97,62 @@ textarea{resize:vertical;min-height:75px}
 
 <main id="app" class="wrap">
  <h1>Admin village 🐰</h1>
- <p class="sub">러빗 마을의 상품을 관리하는 공간이에요.</p>
+ <p class="sub">러빗 상점의 상품을 관리하는 공간이에요.</p>
 
+create table if not exists public.shop_notice (
+  id integer primary key default 1 check (id = 1),
+  content text not null default '',
+  is_visible boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.shop_notice enable row level security;
+
+drop policy if exists "Anyone can view shop notice"
+on public.shop_notice;
+
+create policy "Anyone can view shop notice"
+on public.shop_notice
+for select
+to anon, authenticated
+using (true);
+
+drop policy if exists "Admin can insert shop notice"
+on public.shop_notice;
+
+create policy "Admin can insert shop notice"
+on public.shop_notice
+for insert
+to authenticated
+with check (
+  auth.uid() = 'e5d0b31f-6628-42f6-bfcc-4905442aa541'::uuid
+);
+
+drop policy if exists "Admin can update shop notice"
+on public.shop_notice;
+
+create policy "Admin can update shop notice"
+on public.shop_notice
+for update
+to authenticated
+using (
+  auth.uid() = 'e5d0b31f-6628-42f6-bfcc-4905442aa541'::uuid
+)
+with check (
+  auth.uid() = 'e5d0b31f-6628-42f6-bfcc-4905442aa541'::uuid
+);
+
+grant select on public.shop_notice to anon, authenticated;
+grant insert, update on public.shop_notice to authenticated;
+
+insert into public.shop_notice (id, content, is_visible)
+values (
+  1,
+  E'📮 Loveit notice\n\n♡ 여러개 구매시 개별가 조율 가능해요 ⛄️\n♡ 편하게 문의주세요 😊\n\n🔔 Loveit 찜 상품 알림 서비스 ✨\n♡ 가격이 인하되면 알려드려요 🫶🏻\n♡ 미판매에서 판매중으로 변경되면 알려드려요 🫶🏻\n♡ 다른 사람이 장바구니에 담으면 알려드려요 🫶🏻\n\n※ 사이트를 다시 방문했을 때 알림 버튼에서 확인할 수 있어요 !',
+  true
+)
+on conflict (id) do nothing;
+ 
  <!-- 세트 관리 -->
  <section class="panel">
   <h2>♡ 세트 관리</h2>
@@ -270,6 +324,75 @@ let interestCounts = {};
 let setsCache = [];
 let bulkItems = [];
 
+// ------------------------------
+// 공지사항 관리
+// ------------------------------
+
+async function loadNotice() {
+  const { data, error } = await supabase
+    .from('shop_notice')
+    .select('*')
+    .eq('id', 1)
+    .maybeSingle();
+
+  if (error) {
+    console.error('공지사항 불러오기 실패:', error);
+    $('noticeMessage').textContent =
+      '공지사항을 불러오지 못했어요: ' + error.message;
+    return;
+  }
+
+  if (!data) {
+    $('noticeContent').value = '';
+    $('noticeVisible').checked = true;
+    $('noticeMessage').textContent =
+      '아직 저장된 공지사항이 없어요.';
+    return;
+  }
+
+  $('noticeContent').value = data.content || '';
+  $('noticeVisible').checked = !!data.is_visible;
+  $('noticeMessage').textContent =
+    '현재 홈페이지 공지사항을 불러왔어요 ♡';
+}
+
+$('noticeSaveBtn').addEventListener('click', async () => {
+  if (!currentSession || currentSession.user.id !== ADMIN_UID) {
+    $('noticeMessage').textContent =
+      '관리자 로그인이 필요합니다.';
+    return;
+  }
+
+  const button = $('noticeSaveBtn');
+  button.disabled = true;
+
+  $('noticeMessage').textContent = '저장하고 있어요...';
+
+  try {
+    const payload = {
+      id: 1,
+      content: $('noticeContent').value,
+      is_visible: $('noticeVisible').checked,
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = await supabase
+      .from('shop_notice')
+      .upsert(payload, { onConflict: 'id' });
+
+    if (error) throw error;
+
+    $('noticeMessage').textContent =
+      '공지사항을 저장했어요 ♡ 홈페이지에 반영됩니다.';
+  } catch (error) {
+    console.error('공지사항 저장 실패:', error);
+    $('noticeMessage').textContent =
+      '저장 실패: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+ 
 function escapeHTML(value=''){
  return String(value).replace(/[&<>"']/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -602,6 +725,7 @@ async function checkAdmin(){
  await loadCategories();
  await loadSets();
  await loadProducts();
+ await loadNotice();
  return true;
 }
 
@@ -632,6 +756,8 @@ $('loginForm').addEventListener('submit',async e=>{
   await loadCategories();
   await loadSets();
   await loadProducts();
+  await loadNotice();
+  
  }catch(error){
   console.error('로그인 오류:',error);
   $('loginMessage').textContent='로그인 실패: '+error.message;
