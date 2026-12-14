@@ -8,104 +8,289 @@
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
 *{box-sizing:border-box}
-body{margin:0;background:#fffaf4;color:#68564f;font-family:'Noto Sans KR',sans-serif}
+
+body{
+ margin:0;
+ background:#fffaf4;
+ color:#68564f;
+ font-family:'Noto Sans KR',sans-serif;
+}
+
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-header{background:white;padding:17px 25px;border-bottom:1px solid #f0e3dc;display:flex;justify-content:space-between;align-items:center}
+
+header{
+ background:white;
+ padding:17px 25px;
+ border-bottom:1px solid #f0e3dc;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
 .logo{font:28px Jua;color:#bc8292}
 header a{color:#b97889;text-decoration:none;font-size:13px}
+
 .wrap{max-width:1000px;margin:35px auto;padding:0 18px}
+
 h1{font:32px Jua;color:#a97585;margin-bottom:5px}
 h2{font:22px Jua;color:#a97585;margin:0 0 20px}
+
 .sub{font-size:13px;color:#a99990;margin-bottom:28px}
-.panel{background:white;border:1px solid #f0e5df;border-radius:18px;padding:24px;margin-bottom:22px}
-label{display:block;font-size:13px;font-weight:600;margin:15px 0 7px}
-input,textarea,select{width:100%;padding:12px;border:1px solid #eadbd4;border-radius:10px;background:#fffdfb;outline-color:#e6aebe;color:#68564f}
+
+.panel{
+ background:white;
+ border:1px solid #f0e5df;
+ border-radius:18px;
+ padding:24px;
+ margin-bottom:22px;
+}
+
+label{
+ display:block;
+ font-size:13px;
+ font-weight:600;
+ margin:15px 0 7px;
+}
+
+input,textarea,select{
+ width:100%;
+ padding:12px;
+ border:1px solid #eadbd4;
+ border-radius:10px;
+ background:#fffdfb;
+ outline-color:#e6aebe;
+ color:#68564f;
+}
+
 textarea{resize:vertical;min-height:75px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.btn{border:0;border-radius:20px;padding:11px 20px;background:#e8b2c0;color:white;font-weight:600}
+
+.row{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:14px;
+}
+
+.btn{
+ border:0;
+ border-radius:20px;
+ padding:11px 20px;
+ background:#e8b2c0;
+ color:white;
+ font-weight:600;
+}
+
 .btn.secondary{background:#f6ece7;color:#a97885}
 .btn.danger{background:#f5dddd;color:#ad6464}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.actions{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}
+
+.actions{
+ display:flex;
+ gap:9px;
+ margin-top:20px;
+ flex-wrap:wrap;
+}
+
 #login{max-width:420px;margin:65px auto}
 #login .btn{width:100%;margin-top:18px}
 #app{display:none}
-.product{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid #f3eae5}
+
+.product{
+ display:flex;
+ align-items:center;
+ gap:13px;
+ padding:14px 0;
+ border-bottom:1px solid #f3eae5;
+}
+
 .product:last-child{border:0}
-.thumb{width:65px;height:65px;border-radius:12px;background:#f9eee9;object-fit:cover}
+
+.thumb{
+ width:65px;
+ height:65px;
+ border-radius:12px;
+ background:#f9eee9;
+ object-fit:cover;
+}
+
 .pinfo{flex:1;min-width:0}
 .pname{font-weight:600;font-size:14px}
 .meta{font-size:12px;color:#a18e85;margin-top:5px}
+
 .pactions{display:flex;gap:6px;flex-wrap:wrap}
 .pactions button{padding:7px 11px;font-size:12px}
-#message{font-size:13px;margin-top:12px;color:#a97885;white-space:pre-wrap}
-#loginMessage{font-size:13px;margin-top:12px;color:#c16d6d;white-space:pre-wrap}
+
+#message{
+ font-size:13px;
+ margin-top:12px;
+ color:#a97885;
+ white-space:pre-wrap;
+}
+
+#loginMessage{
+ font-size:13px;
+ margin-top:12px;
+ color:#c16d6d;
+ white-space:pre-wrap;
+}
+
 #setMessage{white-space:pre-wrap}
-#preview{max-width:130px;max-height:130px;display:none;margin-top:12px;border-radius:12px}
+
+#preview{
+ max-width:130px;
+ max-height:130px;
+ display:none;
+ margin-top:12px;
+ border-radius:12px;
+}
+
 #empty{text-align:center;padding:35px;color:#b5a39a}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.list-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 18px}
+
+.topline{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.list-tools{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin:4px 0 18px;
+}
+
 .search-wrap{margin:15px 0 18px}
-#productSearch,#setSearch{width:100%;padding:14px 16px;border:1px solid #eadbd4;border-radius:13px;background:#fffdfb;font-size:14px}
-#productSearch:focus,#setSearch:focus{border-color:#e6aebe;box-shadow:0 0 0 3px rgba(230,174,190,.12)}
-#productSearch::placeholder,#setSearch::placeholder{color:#c2b2aa}
-.category-heading{font:18px Jua;color:#a97585;background:#fff8f5;border-radius:11px;padding:10px 13px;margin:18px 0 2px}
+
+#productSearch,#setSearch,#productSetSearch{
+ width:100%;
+ padding:14px 16px;
+ border:1px solid #eadbd4;
+ border-radius:13px;
+ background:#fffdfb;
+ font-size:14px;
+}
+
+#productSearch:focus,
+#setSearch:focus,
+#productSetSearch:focus{
+ border-color:#e6aebe;
+ box-shadow:0 0 0 3px rgba(230,174,190,.12);
+}
+
+#productSearch::placeholder,
+#setSearch::placeholder,
+#productSetSearch::placeholder{
+ color:#c2b2aa;
+}
+
+.category-heading{
+ font:18px Jua;
+ color:#a97585;
+ background:#fff8f5;
+ border-radius:11px;
+ padding:10px 13px;
+ margin:18px 0 2px;
+}
+
 .category-heading:first-child{margin-top:0}
-.interest{font-size:12px;color:#8b7b73;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap}
+
+.interest{
+ font-size:12px;
+ color:#8b7b73;
+ margin-top:6px;
+ display:flex;
+ gap:12px;
+ flex-wrap:wrap;
+}
+
 .interest b{color:#b97889}
-.bulk-drop{border:2px dashed #e8c5ce;background:#fffaf8;border-radius:15px;padding:22px;text-align:center;margin:15px 0}
+
+.bulk-drop{
+ border:2px dashed #e8c5ce;
+ background:#fffaf8;
+ border-radius:15px;
+ padding:22px;
+ text-align:center;
+ margin:15px 0;
+}
+
 .bulk-drop input{background:white}
-.bulk-list{display:grid;gap:13px;margin-top:18px}
-.bulk-item{display:grid;grid-template-columns:95px 1fr;gap:13px;padding:13px;border:1px solid #f0e5df;border-radius:13px;align-items:start}
-.bulk-item img{width:95px;height:95px;object-fit:cover;border-radius:10px}
-.bulk-fields{display:grid;gap:7px;min-width:0}
+
+.bulk-list{
+ display:grid;
+ gap:13px;
+ margin-top:18px;
+}
+
+.bulk-item{
+ display:grid;
+ grid-template-columns:95px 1fr;
+ gap:13px;
+ padding:13px;
+ border:1px solid #f0e5df;
+ border-radius:13px;
+ align-items:start;
+}
+
+.bulk-item img{
+ width:95px;
+ height:95px;
+ object-fit:cover;
+ border-radius:10px;
+}
+
+.bulk-fields{
+ display:grid;
+ gap:7px;
+ min-width:0;
+}
+
 .bulk-fields input,.bulk-fields select{padding:9px}
+
 .bulk-status{font-size:12px;color:#a97885}
-.bulk-remove{justify-self:start;border:0;border-radius:15px;padding:5px 10px;background:#f6ece7;color:#a97885;font-size:12px}
 
-
-/* 세트 및 상품 목록 내부 스크롤 */
-#setList,
-#productList {
-  max-height: 460px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding-right: 8px;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #e8c5ce #fff8f5;
+.bulk-remove{
+ justify-self:start;
+ border:0;
+ border-radius:15px;
+ padding:5px 10px;
+ background:#f6ece7;
+ color:#a97885;
+ font-size:12px;
 }
 
-/* 스크롤바 디자인 */
+/* 목록 내부 스크롤 */
+
+#setList,#productList{
+ max-height:460px;
+ overflow-y:auto;
+ overflow-x:hidden;
+ padding-right:8px;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#e8c5ce #fff8f5;
+}
+
 #setList::-webkit-scrollbar,
-#productList::-webkit-scrollbar {
-  width: 7px;
-}
+#productList::-webkit-scrollbar{width:7px}
 
 #setList::-webkit-scrollbar-track,
-#productList::-webkit-scrollbar-track {
-  background: #fff8f5;
-  border-radius: 10px;
+#productList::-webkit-scrollbar-track{
+ background:#fff8f5;
+ border-radius:10px;
 }
 
 #setList::-webkit-scrollbar-thumb,
-#productList::-webkit-scrollbar-thumb {
-  background: #e8c5ce;
-  border-radius: 10px;
+#productList::-webkit-scrollbar-thumb{
+ background:#e8c5ce;
+ border-radius:10px;
 }
 
-/* 작은 화면에서는 목록 높이 조절 */
-@media(max-width:550px) {
-  #setList,
-  #productList {
-    max-height: 380px;
-  }
-}
-
- 
- @media(max-width:550px){
+@media(max-width:550px){
  .row{grid-template-columns:1fr}
  .panel{padding:17px}
  .product{align-items:flex-start;flex-wrap:wrap}
@@ -113,11 +298,13 @@ textarea{resize:vertical;min-height:75px}
  .list-tools{grid-template-columns:1fr}
  .bulk-item{grid-template-columns:75px 1fr;gap:9px}
  .bulk-item img{width:75px;height:75px}
+ #setList,#productList{max-height:380px}
 }
 </style>
 </head>
 
 <body>
+
 <header>
  <div class="logo">Loveit shop ♡</div>
  <a href="./index.html">판매 사이트로 돌아가기 →</a>
@@ -126,64 +313,55 @@ textarea{resize:vertical;min-height:75px}
 <section id="login" class="panel">
  <h1>Welcome back ♡</h1>
  <p class="sub">Loveit shop 관리자 로그인</p>
+
  <form id="loginForm">
   <label>이메일</label>
   <input id="email" type="email" required placeholder="관리자 이메일">
+
   <label>비밀번호</label>
   <input id="password" type="password" required placeholder="비밀번호">
+
   <button class="btn" type="submit">로그인하기 ♡</button>
  </form>
+
  <div id="loginMessage"></div>
 </section>
 
 <main id="app" class="wrap">
+
  <h1>Admin village 🐰</h1>
  <p class="sub">러빗 상점의 상품을 관리하는 공간이에요.</p>
 
- 
-<!-- 공지사항 관리 -->
-<section class="panel">
+ <!-- 공지사항 관리 -->
+
+ <section class="panel">
   <h2>♡ 홈페이지 공지사항 관리</h2>
   <p class="sub">저장하면 판매 사이트의 공지사항에 바로 반영돼요.</p>
 
   <label for="noticeContent">공지사항 내용</label>
-  <textarea
-    id="noticeContent"
-    rows="10"
-    placeholder="홈페이지에 표시할 공지사항을 입력해 주세요."
-  ></textarea>
+  <textarea id="noticeContent" rows="10" placeholder="홈페이지에 표시할 공지사항을 입력해 주세요."></textarea>
 
   <label style="display:flex;align-items:center;gap:8px;">
-    <input
-      id="noticeVisible"
-      type="checkbox"
-      checked
-      style="width:auto;"
-    >
-    홈페이지에 공지사항 표시하기
+   <input id="noticeVisible" type="checkbox" checked style="width:auto;">
+   홈페이지에 공지사항 표시하기
   </label>
 
   <div class="actions">
-    <button
-      type="button"
-      class="btn"
-      id="noticeSaveBtn"
-    >
-      공지사항 저장하기 ♡
-    </button>
+   <button type="button" class="btn" id="noticeSaveBtn">공지사항 저장하기 ♡</button>
   </div>
 
   <div id="noticeMessage" class="meta"></div>
-</section>
-
+ </section>
 
  <!-- 세트 관리 -->
+
  <section class="panel">
   <h2>♡ 세트 관리</h2>
   <p class="sub">세트를 만들고 가격과 판매 방식을 관리해요.</p>
 
   <form id="setForm">
    <input type="hidden" id="setId">
+
    <label>세트명 *</label>
    <input id="setName" required maxlength="100" placeholder="예: 핑크 베리 풀세트">
 
@@ -192,6 +370,7 @@ textarea{resize:vertical;min-height:75px}
      <label>세트 가격</label>
      <input id="setPrice" type="number" min="0" step="0.0001" placeholder="예: 2.5">
     </div>
+
     <div>
      <label>판매 방식</label>
      <select id="setSaleMode">
@@ -205,10 +384,12 @@ textarea{resize:vertical;min-height:75px}
     <button class="btn" type="submit" id="setSaveBtn">세트 만들기 ♡</button>
     <button class="btn secondary" type="button" id="setCancelBtn">초기화</button>
    </div>
+
    <div id="setMessage" class="meta"></div>
   </form>
 
   <div style="border-top:1px solid #f3eae5;margin:22px 0"></div>
+
   <h2>등록된 세트</h2>
 
   <div class="search-wrap">
@@ -223,8 +404,10 @@ textarea{resize:vertical;min-height:75px}
  </section>
 
  <!-- 상품 등록 -->
+
  <section class="panel">
   <h2 id="formTitle">＋ 새 상품 등록</h2>
+
   <form id="productForm">
    <input type="hidden" id="productId">
 
@@ -239,6 +422,7 @@ textarea{resize:vertical;min-height:75px}
      <label>판매 가격 (예: 0.8)</label>
      <input id="price" type="number" min="0" step="0.0001" placeholder="예: 0.8">
     </div>
+
     <div>
      <label>카테고리</label>
      <select id="category">
@@ -247,31 +431,30 @@ textarea{resize:vertical;min-height:75px}
     </div>
    </div>
 
+   <label>세트 연결</label>
 
-<label>세트 연결</label>
+   <input
+    id="productSetSearch"
+    type="search"
+    placeholder="세트명 검색 🔎"
+    autocomplete="off"
+    style="margin-bottom:8px;"
+   >
 
-<input
- id="productSetSearch"
- type="search"
- placeholder="세트명 검색 🔎"
- autocomplete="off"
- style="margin-bottom:8px;"
->
-
-<select id="productSet">
- <option value="__auto__">상품명으로 세트 자동 등록</option>
- <option value="">일반 상품 (세트 미연결)</option>
-</select>
-
-<p class="meta">
- 세트명을 검색하면 해당 세트만 표시돼요.
- 상품명으로 자동 등록하거나 일반 상품으로 등록할 수도 있어요.
-</p>
-
+   <select id="productSet">
     <option value="__auto__">상품명으로 세트 자동 등록</option>
     <option value="">일반 상품 (세트 미연결)</option>
    </select>
-   <p class="meta">상품명에 카테고리 앞부분으로 공통 이름이 있으면 자동으로 세트를 만들어요. 원하지 않으면 일반 상품을 선택해 주세요.</p>
+
+   <p class="meta">
+    세트명을 검색하면 해당 세트만 표시돼요.
+    상품명으로 자동 등록하거나 일반 상품으로 등록할 수도 있어요.
+   </p>
+
+   <p class="meta">
+    상품명에 카테고리 앞부분으로 공통 이름이 있으면 자동으로 세트를 만들어요.
+    원하지 않으면 일반 상품을 선택해 주세요.
+   </p>
 
    <label>판매 상태</label>
    <select id="status">
@@ -294,14 +477,19 @@ textarea{resize:vertical;min-height:75px}
     <button class="btn" type="submit" id="saveBtn">상품 등록하기 ♡</button>
     <button class="btn secondary" type="button" id="cancelBtn">초기화</button>
    </div>
+
    <div id="message"></div>
   </form>
  </section>
 
  <!-- 일괄 등록 -->
+
  <section class="panel">
   <h2>♡ 사진 여러 장 일괄 등록</h2>
-  <p class="sub">여러 장의 사진을 선택하면 사진 속 상품명을 자동으로 인식해요. 두 줄 이상의 상품명도 함께 인식하도록 개선했어요.</p>
+  <p class="sub">
+   여러 장의 사진을 선택하면 사진 속 상품명을 자동으로 인식해요.
+   각 사진마다 세트 검색과 선택이 가능해요.
+  </p>
 
   <div class="bulk-drop">
    <div style="font-size:32px">📷</div>
@@ -319,6 +507,7 @@ textarea{resize:vertical;min-height:75px}
  </section>
 
  <!-- 상품 관리 -->
+
  <section class="panel">
   <div class="topline">
    <h2>♡ 상품 관리</h2>
@@ -333,8 +522,11 @@ textarea{resize:vertical;min-height:75px}
   <div class="list-tools">
    <div>
     <label for="categoryFilter">카테고리별 보기</label>
-    <select id="categoryFilter"><option value="__all__">전체 카테고리</option></select>
+    <select id="categoryFilter">
+     <option value="__all__">전체 카테고리</option>
+    </select>
    </div>
+
    <div>
     <label for="sortProducts">상품 정렬</label>
     <select id="sortProducts">
@@ -349,101 +541,42 @@ textarea{resize:vertical;min-height:75px}
  </section>
 
  <button class="btn secondary" id="logoutBtn">로그아웃</button>
+
 </main>
 
 <script type="module">
+
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const SUPABASE_URL = 'https://zpzcuedvuzmdtkdzxpmo.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_J6vhz1vuj9VQdEtdlMMJ3w_Q_0WB9EW';
-const ADMIN_UID = 'e5d0b31f-6628-42f6-bfcc-4905442aa541';
-const supabase = createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL='https://zpzcuedvuzmdtkdzxpmo.supabase.co';
+const SUPABASE_KEY='sb_publishable_J6vhz1vuj9VQdEtdlMMJ3w_Q_0WB9EW';
+const ADMIN_UID='e5d0b31f-6628-42f6-bfcc-4905442aa541';
 
-const $ = id => document.getElementById(id);
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-let currentSession = null;
-let productsCache = [];
-let interestCounts = {};
-let setsCache = [];
-let bulkItems = [];
+let currentSession=null;
+let productsCache=[];
+let interestCounts={};
+let setsCache=[];
+let bulkItems=[];
 
 // ------------------------------
-// 공지사항 관리
+// 공통 함수
 // ------------------------------
 
-async function loadNotice() {
-  const { data, error } = await supabase
-    .from('shop_notice')
-    .select('*')
-    .eq('id', 1)
-    .maybeSingle();
-
-  if (error) {
-    console.error('공지사항 불러오기 실패:', error);
-    $('noticeMessage').textContent =
-      '공지사항을 불러오지 못했어요: ' + error.message;
-    return;
-  }
-
-  if (!data) {
-    $('noticeContent').value = '';
-    $('noticeVisible').checked = true;
-    $('noticeMessage').textContent =
-      '아직 저장된 공지사항이 없어요.';
-    return;
-  }
-
-  $('noticeContent').value = data.content || '';
-  $('noticeVisible').checked = !!data.is_visible;
-  $('noticeMessage').textContent =
-    '현재 홈페이지 공지사항을 불러왔어요 ♡';
-}
-
-$('noticeSaveBtn').addEventListener('click', async () => {
-  if (!currentSession || currentSession.user.id !== ADMIN_UID) {
-    $('noticeMessage').textContent =
-      '관리자 로그인이 필요합니다.';
-    return;
-  }
-
-  const button = $('noticeSaveBtn');
-  button.disabled = true;
-
-  $('noticeMessage').textContent = '저장하고 있어요...';
-
-  try {
-    const payload = {
-      id: 1,
-      content: $('noticeContent').value,
-      is_visible: $('noticeVisible').checked,
-      updated_at: new Date().toISOString()
-    };
-
-    const { error } = await supabase
-      .from('shop_notice')
-      .upsert(payload, { onConflict: 'id' });
-
-    if (error) throw error;
-
-    $('noticeMessage').textContent =
-      '공지사항을 저장했어요 ♡ 홈페이지에 반영됩니다.';
-  } catch (error) {
-    console.error('공지사항 저장 실패:', error);
-    $('noticeMessage').textContent =
-      '저장 실패: ' + error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
- 
 function escapeHTML(value=''){
  return String(value).replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
  }[c]));
 }
 
 function formatSetPrice(value){
- if(value===null || value===undefined || value==='')return '';
+ if(value===null||value===undefined||value==='')return '';
  return String(Number((Number(value)/10000).toFixed(4)));
 }
 
@@ -459,43 +592,107 @@ function message(text,error=false){
 }
 
 // ------------------------------
-// 세트 관리
+// 공지사항 관리
 // ------------------------------
 
+async function loadNotice(){
+ const {data,error}=await supabase
+  .from('shop_notice')
+  .select('*')
+  .eq('id',1)
+  .maybeSingle();
 
-function renderProductSetOptions(selectedValue = '__auto__') {
- const searchText = $('productSetSearch').value
+ if(error){
+  console.error('공지사항 불러오기 실패:',error);
+  $('noticeMessage').textContent='공지사항을 불러오지 못했어요: '+error.message;
+  return;
+ }
+
+ if(!data){
+  $('noticeContent').value='';
+  $('noticeVisible').checked=true;
+  $('noticeMessage').textContent='아직 저장된 공지사항이 없어요.';
+  return;
+ }
+
+ $('noticeContent').value=data.content||'';
+ $('noticeVisible').checked=!!data.is_visible;
+ $('noticeMessage').textContent='현재 홈페이지 공지사항을 불러왔어요 ♡';
+}
+
+$('noticeSaveBtn').addEventListener('click',async()=>{
+ if(!currentSession||currentSession.user.id!==ADMIN_UID){
+  $('noticeMessage').textContent='관리자 로그인이 필요합니다.';
+  return;
+ }
+
+ const button=$('noticeSaveBtn');
+ button.disabled=true;
+ $('noticeMessage').textContent='저장하고 있어요...';
+
+ try{
+  const payload={
+   id:1,
+   content:$('noticeContent').value,
+   is_visible:$('noticeVisible').checked,
+   updated_at:new Date().toISOString()
+  };
+
+  const {error}=await supabase
+   .from('shop_notice')
+   .upsert(payload,{onConflict:'id'});
+
+  if(error)throw error;
+
+  $('noticeMessage').textContent='공지사항을 저장했어요 ♡ 홈페이지에 반영됩니다.';
+ }catch(error){
+  console.error('공지사항 저장 실패:',error);
+  $('noticeMessage').textContent='저장 실패: '+error.message;
+ }finally{
+  button.disabled=false;
+ }
+});
+
+// ------------------------------
+// 세트 선택 검색
+// ------------------------------
+
+function renderProductSetOptions(selectedValue='__auto__'){
+ const searchText=$('productSetSearch').value
   .trim()
   .toLocaleLowerCase('ko');
 
- const filteredSets = setsCache.filter(s =>
-  String(s.name || '')
-   .toLocaleLowerCase('ko')
-   .includes(searchText)
+ const filteredSets=setsCache.filter(s=>
+  String(s.name||'').toLocaleLowerCase('ko').includes(searchText)
  );
 
- $('productSet').innerHTML =
-  '<option value="__auto__">상품명으로 세트 자동 등록</option>' +
-  '<option value="">일반 상품 (세트 미연결)</option>' +
-  filteredSets.map(s =>
+ $('productSet').innerHTML=
+  '<option value="__auto__">상품명으로 세트 자동 등록</option>'+
+  '<option value="">일반 상품 (세트 미연결)</option>'+
+  filteredSets.map(s=>
    `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`
   ).join('');
 
- const exists = [...$('productSet').options]
-  .some(option => option.value === String(selectedValue));
+ const exists=[...$('productSet').options]
+  .some(option=>option.value===String(selectedValue));
 
- $('productSet').value = exists ? String(selectedValue) : '__auto__';
+ $('productSet').value=exists?String(selectedValue):'__auto__';
 }
 
-$('productSetSearch').addEventListener('input', () => {
- const currentValue = $('productSet').value;
+$('productSetSearch').addEventListener('input',()=>{
+ const currentValue=$('productSet').value;
  renderProductSetOptions(currentValue);
 });
 
-  
+// ------------------------------
+// 세트 불러오기 및 표시
+// ------------------------------
+
 async function loadSets(){
- const {data,error}=await supabase.from('product_sets')
-  .select('*').order('created_at',{ascending:false});
+ const {data,error}=await supabase
+  .from('product_sets')
+  .select('*')
+  .order('created_at',{ascending:false});
 
  if(error){
   console.error('세트 불러오기 실패:',error);
@@ -506,7 +703,6 @@ async function loadSets(){
  setsCache=data||[];
 
  renderProductSetOptions();
-
  renderSetList();
 }
 
@@ -515,45 +711,63 @@ function renderSetList(){
 
  const filteredSets=setsCache.filter(s=>{
   const items=productsCache.filter(p=>String(p.set_id)===String(s.id));
-  const nameMatch=String(s.name||'').toLocaleLowerCase('ko').includes(searchText);
-  const productMatch=items.some(p=>String(p.name||'').toLocaleLowerCase('ko').includes(searchText));
+
+  const nameMatch=String(s.name||'')
+   .toLocaleLowerCase('ko')
+   .includes(searchText);
+
+  const productMatch=items.some(p=>
+   String(p.name||'').toLocaleLowerCase('ko').includes(searchText)
+  );
+
   return nameMatch||productMatch;
  });
 
  if(!filteredSets.length){
-  $('setList').innerHTML=`<div id="empty">${searchText?'검색 결과가 없어요 ♡':'아직 등록된 세트가 없어요 ♡'}</div>`;
+  $('setList').innerHTML=
+   `<div id="empty">${searchText?'검색 결과가 없어요 ♡':'아직 등록된 세트가 없어요 ♡'}</div>`;
   return;
  }
 
  $('setList').innerHTML=filteredSets.map(s=>{
   const items=productsCache.filter(p=>String(p.set_id)===String(s.id));
+
   return `
    <div class="product">
     <div class="pinfo">
      <div class="pname">${escapeHTML(s.name)}</div>
+
      <div class="meta">
       세트 가격: ${s.set_price==null?'미입력':formatSetPrice(s.set_price)}
       · ${s.sale_mode==='set_only'?'세트 전용 판매':'개별 + 세트 판매'}
      </div>
+
      <div class="meta">구성 상품 ${items.length}개</div>
-     <div class="meta">${items.map(p=>escapeHTML(p.name)).join(' · ')||'아직 연결된 상품이 없어요.'}</div>
+
+     <div class="meta">
+      ${items.map(p=>escapeHTML(p.name)).join(' · ')||'아직 연결된 상품이 없어요.'}
+     </div>
     </div>
+
     <div class="pactions">
      <button class="btn secondary" type="button" data-set-edit="${escapeHTML(s.id)}">수정</button>
      <button class="btn danger" type="button" data-set-delete="${escapeHTML(s.id)}">삭제</button>
     </div>
-   </div>`;
+   </div>
+  `;
  }).join('');
 
  $('setList').querySelectorAll('[data-set-edit]').forEach(btn=>{
   btn.addEventListener('click',()=>{
    const s=setsCache.find(x=>String(x.id)===btn.dataset.setEdit);
    if(!s)return;
+
    $('setId').value=s.id;
    $('setName').value=s.name;
    $('setPrice').value=formatSetPrice(s.set_price);
    $('setSaleMode').value=s.sale_mode;
    $('setSaveBtn').textContent='세트 수정하기 ♡';
+
    $('setForm').scrollIntoView({behavior:'smooth'});
   });
  });
@@ -563,10 +777,19 @@ function renderSetList(){
    const id=btn.dataset.setDelete;
    const s=setsCache.find(x=>String(x.id)===id);
    if(!s)return;
+
    if(!confirm(`"${s.name}" 세트를 삭제할까요?\n연결된 상품은 일반 상품으로 남습니다.`))return;
 
-   const {error}=await supabase.from('product_sets').delete().eq('id',id);
-   if(error){alert('세트 삭제 실패: '+error.message);return;}
+   const {error}=await supabase
+    .from('product_sets')
+    .delete()
+    .eq('id',id);
+
+   if(error){
+    alert('세트 삭제 실패: '+error.message);
+    return;
+   }
+
    await loadSets();
    await loadProducts();
   });
@@ -586,18 +809,20 @@ $('setForm').addEventListener('submit',async e=>{
  const id=$('setId').value;
  const name=$('setName').value.trim();
  const priceText=$('setPrice').value.trim();
+
  if(!name)return;
 
  const duplicate=setsCache.find(s=>
-  s.name.trim().toLocaleLowerCase('ko')===name.toLocaleLowerCase('ko') &&
+  s.name.trim().toLocaleLowerCase('ko')===name.toLocaleLowerCase('ko')&&
   String(s.id)!==String(id)
  );
+
  if(duplicate){
   $('setMessage').textContent='이미 같은 이름의 세트가 있어요.';
   return;
  }
 
- if(priceText!=='' && (!Number.isFinite(Number(priceText))||Number(priceText)<0)){
+ if(priceText!==''&&(!Number.isFinite(Number(priceText))||Number(priceText)<0)){
   $('setMessage').textContent='세트 가격을 확인해 주세요.';
   return;
  }
@@ -609,18 +834,22 @@ $('setForm').addEventListener('submit',async e=>{
  };
 
  $('setSaveBtn').disabled=true;
+
  try{
   const result=id
-   ? await supabase.from('product_sets').update(payload).eq('id',id)
-   : await supabase.from('product_sets').insert(payload);
+   ?await supabase.from('product_sets').update(payload).eq('id',id)
+   :await supabase.from('product_sets').insert(payload);
 
   if(result.error)throw result.error;
 
   const success=id?'세트 정보를 수정했어요 ♡':'새 세트를 만들었어요 ♡';
+
   resetSetForm();
   await loadSets();
   await loadProducts();
+
   $('setMessage').textContent=success;
+
  }catch(error){
   $('setMessage').textContent='저장 실패: '+error.message;
  }finally{
@@ -637,42 +866,61 @@ $('setSearch').addEventListener('input',renderSetList);
 
 async function cleanupSingleProductSets(){
  try{
-  const {data:products,error}=await supabase.from('products')
-   .select('id,set_id').not('set_id','is',null);
+  const {data:products,error}=await supabase
+   .from('products')
+   .select('id,set_id')
+   .not('set_id','is',null);
+
   if(error)throw error;
 
   const grouped={};
+
   (products||[]).forEach(p=>{
    if(!grouped[p.set_id])grouped[p.set_id]=[];
    grouped[p.set_id].push(p);
   });
 
-  const singleSets=Object.entries(grouped).filter(([id,items])=>items.length===1);
+  const singleSets=Object.entries(grouped)
+   .filter(([id,items])=>items.length===1);
+
   if(!singleSets.length){
    alert('정리할 1개짜리 세트가 없어요 🫶🏻');
    return;
   }
 
-  if(!confirm(`상품이 1개만 남은 세트 ${singleSets.length}개를 정리할까요?\n\n해당 상품은 일반 상품으로 변경되며, 상품 자체는 삭제되지 않아요.`))return;
+  if(!confirm(
+   `상품이 1개만 남은 세트 ${singleSets.length}개를 정리할까요?\n\n해당 상품은 일반 상품으로 변경되며, 상품 자체는 삭제되지 않아요.`
+  ))return;
 
   let completed=0;
+
   for(const [setId,items] of singleSets){
-   const {error:updateError}=await supabase.from('products')
-    .update({set_id:null}).eq('id',items[0].id);
+   const {error:updateError}=await supabase
+    .from('products')
+    .update({set_id:null})
+    .eq('id',items[0].id);
+
    if(updateError)throw updateError;
 
-   const {error:deleteError}=await supabase.from('product_sets')
-    .delete().eq('id',setId);
+   const {error:deleteError}=await supabase
+    .from('product_sets')
+    .delete()
+    .eq('id',setId);
+
    if(deleteError)throw deleteError;
+
    completed++;
   }
 
   await loadSets();
   await loadProducts();
+
   alert(`총 ${completed}개의 세트를 정리했어요! 🐰`);
+
  }catch(error){
   console.error('세트 정리 오류:',error);
   alert('세트 정리 실패: '+error.message);
+
   await loadSets();
   await loadProducts();
  }
@@ -686,9 +934,11 @@ $('cleanupSingleSetsBtn').addEventListener('click',cleanupSingleProductSets);
 
 function syncPriceRequirement(){
  const isUnsold=$('status').value==='미판매';
+
  $('price').required=!isUnsold;
  $('price').placeholder=isUnsold?'가격 미기재 가능':'판매 가격을 입력해 주세요';
 }
+
 $('status').addEventListener('change',syncPriceRequirement);
 syncPriceRequirement();
 
@@ -697,53 +947,84 @@ syncPriceRequirement();
 // ------------------------------
 
 function normalizeProductName(name=''){
- return String(name).normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ko');
+ return String(name)
+  .normalize('NFKC')
+  .trim()
+  .replace(/\s+/g,' ')
+  .toLocaleLowerCase('ko');
 }
 
 function inferCategoryFromName(name=''){
  const text=String(name).normalize('NFKC').toLowerCase();
- const categories=[...$('category').options].map(o=>o.value)
-  .filter(c=>c&&c!=='기타').sort((a,b)=>b.length-a.length);
+
+ const categories=[...$('category').options]
+  .map(o=>o.value)
+  .filter(c=>c&&c!=='기타')
+  .sort((a,b)=>b.length-a.length);
+
  return categories.find(c=>text.includes(c.toLowerCase()))||'기타';
 }
 
 function inferSetNameFromName(name=''){
- const text=String(name).normalize('NFKC').replace(/\s+/g,' ').trim();
- const categories=[...$('category').options].map(o=>o.value)
-  .filter(c=>c&&c!=='기타').sort((a,b)=>b.length-a.length);
+ const text=String(name)
+  .normalize('NFKC')
+  .replace(/\s+/g,' ')
+  .trim();
+
+ const categories=[...$('category').options]
+  .map(o=>o.value)
+  .filter(c=>c&&c!=='기타')
+  .sort((a,b)=>b.length-a.length);
 
  for(const category of categories){
   const index=text.toLowerCase().indexOf(category.toLowerCase());
+
   if(index>0){
-   const setName=text.slice(0,index).trim().replace(/[\s·\-–—_]+$/,'');
+   const setName=text.slice(0,index)
+    .trim()
+    .replace(/[\s·\-–—_]+$/,'');
+
    if(setName.length>=2)return setName;
   }
  }
+
  return '';
 }
 
 async function getOrCreateSet(setName){
  if(!setName)return null;
 
- const normalize=value=>String(value).normalize('NFKC')
-  .replace(/\s+/g,'').toLocaleLowerCase('ko');
+ const normalize=value=>String(value)
+  .normalize('NFKC')
+  .replace(/\s+/g,'')
+  .toLocaleLowerCase('ko');
 
  const existing=setsCache.find(s=>normalize(s.name)===normalize(setName));
+
  if(existing)return existing.id;
 
- const {data,error}=await supabase.from('product_sets')
-  .insert({name:setName,set_price:null,sale_mode:'individual_and_set'})
-  .select('*').single();
+ const {data,error}=await supabase
+  .from('product_sets')
+  .insert({
+   name:setName,
+   set_price:null,
+   sale_mode:'individual_and_set'
+  })
+  .select('*')
+  .single();
 
  if(error)throw error;
+
  setsCache.unshift(data);
  await loadSets();
+
  return data.id;
 }
 
 function findDuplicateProduct(name,excludeId=''){
  const normalized=normalizeProductName(name);
  if(!normalized)return null;
+
  return productsCache.find(p=>{
   if(excludeId&&String(p.id)===String(excludeId))return false;
   return normalizeProductName(p.name)===normalized;
@@ -755,14 +1036,19 @@ function findDuplicateProduct(name,excludeId=''){
 // ------------------------------
 
 async function loadCategories(){
- const {data,error}=await supabase.from('shop_categories')
-  .select('name').eq('is_active',true).order('sort_order',{ascending:true});
+ const {data,error}=await supabase
+  .from('shop_categories')
+  .select('name')
+  .eq('is_active',true)
+  .order('sort_order',{ascending:true});
+
  if(error){
   console.error('카테고리 불러오기 실패:',error);
   return;
  }
 
  const categories=data||[];
+
  $('category').innerHTML=categories.map(item=>
   `<option value="${escapeHTML(item.name)}">${escapeHTML(item.name)}</option>`
  ).join('');
@@ -780,6 +1066,7 @@ async function loadCategories(){
 
 async function checkAdmin(){
  const {data:{session},error}=await supabase.auth.getSession();
+
  if(error)throw error;
  if(!session)return false;
 
@@ -790,6 +1077,7 @@ async function checkAdmin(){
  }
 
  currentSession=session;
+
  $('login').style.display='none';
  $('app').style.display='block';
 
@@ -797,6 +1085,7 @@ async function checkAdmin(){
  await loadSets();
  await loadProducts();
  await loadNotice();
+
  return true;
 }
 
@@ -812,6 +1101,7 @@ $('loginForm').addEventListener('submit',async e=>{
    email:$('email').value.trim(),
    password:$('password').value
   });
+
   if(error)throw error;
 
   if(data.user.id!==ADMIN_UID){
@@ -821,6 +1111,7 @@ $('loginForm').addEventListener('submit',async e=>{
   }
 
   currentSession=data.session;
+
   $('login').style.display='none';
   $('app').style.display='block';
 
@@ -828,7 +1119,7 @@ $('loginForm').addEventListener('submit',async e=>{
   await loadSets();
   await loadProducts();
   await loadNotice();
-  
+
  }catch(error){
   console.error('로그인 오류:',error);
   $('loginMessage').textContent='로그인 실패: '+error.message;
@@ -839,6 +1130,7 @@ $('loginForm').addEventListener('submit',async e=>{
 
 $('logoutBtn').addEventListener('click',async()=>{
  await supabase.auth.signOut();
+
  currentSession=null;
  $('app').style.display='none';
  $('login').style.display='block';
@@ -852,6 +1144,7 @@ async function loadInterestCounts(){
  $('interestMessage').textContent='찜·장바구니 수를 불러오는 중이에요...';
 
  const {data,error}=await supabase.rpc('admin_product_interest_counts');
+
  if(error){
   console.error('관심 수 조회 실패:',error);
   interestCounts={};
@@ -860,6 +1153,7 @@ async function loadInterestCounts(){
  }
 
  interestCounts={};
+
  (data||[]).forEach(row=>{
   interestCounts[String(row.product_id)]={
    favorites:Number(row.favorite_count||0),
@@ -868,6 +1162,7 @@ async function loadInterestCounts(){
  });
 
  $('interestMessage').textContent='상품별 찜·장바구니는 중복 방문자를 제외한 사람 수예요.';
+
  return true;
 }
 
@@ -877,12 +1172,15 @@ async function loadInterestCounts(){
 
 function sortProductRows(rows){
  const sort=$('sortProducts').value;
+
  return [...rows].sort((a,b)=>{
   if(sort==='name'){
    return String(a.name||'').localeCompare(String(b.name||''),'ko');
   }
+
   const ac=interestCounts[String(a.id)]||{favorites:0,cart:0};
   const bc=interestCounts[String(b.id)]||{favorites:0,cart:0};
+
   return (bc.favorites+bc.cart)-(ac.favorites+ac.cart)||
    String(a.name||'').localeCompare(String(b.name||''),'ko');
  });
@@ -890,25 +1188,33 @@ function sortProductRows(rows){
 
 function productMarkup(p){
  const counts=interestCounts[String(p.id)]||{favorites:0,cart:0};
+
  return `
   <div class="product">
    ${p.image_url
     ?`<img class="thumb" src="${escapeHTML(p.image_url)}" alt="">`
     :'<div class="thumb" style="display:grid;place-items:center">🐰</div>'}
+
    <div class="pinfo">
     <div class="pname">${escapeHTML(p.name)}</div>
-    <div class="meta">${formatLoveitPrice(p.price)} · ${escapeHTML(p.status)}</div>
+
+    <div class="meta">
+     ${formatLoveitPrice(p.price)} · ${escapeHTML(p.status)}
+    </div>
+
     <div class="interest">
      <span>♡ 찜 <b>${counts.favorites}명</b></span>
      <span>🛍 장바구니 <b>${counts.cart}명</b></span>
      <span>합계 <b>${counts.favorites+counts.cart}</b></span>
     </div>
    </div>
+
    <div class="pactions">
     <button class="btn secondary" data-edit="${escapeHTML(p.id)}">수정</button>
     <button class="btn danger" data-delete="${escapeHTML(p.id)}">삭제</button>
    </div>
-  </div>`;
+  </div>
+ `;
 }
 
 function renderProducts(){
@@ -916,8 +1222,13 @@ function renderProducts(){
  const searchText=$('productSearch').value.trim().toLocaleLowerCase('ko');
 
  const filtered=productsCache.filter(p=>{
-  const categoryMatch=selectedCategory==='__all__'||String(p.category||'')===selectedCategory;
-  const nameMatch=String(p.name||'').toLocaleLowerCase('ko').includes(searchText);
+  const categoryMatch=
+   selectedCategory==='__all__'||
+   String(p.category||'')===selectedCategory;
+
+  const nameMatch=
+   String(p.name||'').toLocaleLowerCase('ko').includes(searchText);
+
   return categoryMatch&&nameMatch;
  });
 
@@ -927,25 +1238,37 @@ function renderProducts(){
  }
 
  if(selectedCategory!=='__all__'){
-  $('productList').innerHTML=sortProductRows(filtered).map(productMarkup).join('');
+  $('productList').innerHTML=
+   sortProductRows(filtered).map(productMarkup).join('');
  }else{
-  const categories=[...new Set(filtered.map(p=>String(p.category||'기타')))];
+  const categories=[
+   ...new Set(filtered.map(p=>String(p.category||'기타')))
+  ];
+
   $('productList').innerHTML=categories.map(category=>{
-   const rows=sortProductRows(filtered.filter(p=>String(p.category||'기타')===category));
+   const rows=sortProductRows(
+    filtered.filter(p=>String(p.category||'기타')===category)
+   );
+
    return `
     <section>
      <div class="category-heading">
       ♡ ${escapeHTML(category)}
-      <span style="font:12px 'Noto Sans KR',sans-serif;color:#a18e85">${rows.length}개</span>
+      <span style="font:12px 'Noto Sans KR',sans-serif;color:#a18e85">
+       ${rows.length}개
+      </span>
      </div>
+
      ${rows.map(productMarkup).join('')}
-    </section>`;
+    </section>
+   `;
   }).join('');
  }
 
  $('productList').querySelectorAll('[data-edit]').forEach(btn=>{
   btn.addEventListener('click',()=>editProduct(btn.dataset.edit,productsCache));
  });
+
  $('productList').querySelectorAll('[data-delete]').forEach(btn=>{
   btn.addEventListener('click',()=>deleteProduct(btn.dataset.delete));
  });
@@ -954,8 +1277,10 @@ function renderProducts(){
 async function loadProducts(){
  $('productList').textContent='상품을 불러오는 중...';
 
- const {data,error}=await supabase.from('products')
-  .select('*').order('created_at',{ascending:false});
+ const {data,error}=await supabase
+  .from('products')
+  .select('*')
+  .order('created_at',{ascending:false});
 
  if(error){
   $('productList').textContent='불러오기 실패: '+error.message;
@@ -963,13 +1288,16 @@ async function loadProducts(){
  }
 
  productsCache=data||[];
+
  renderSetList();
+
  await loadInterestCounts();
 
  if(!productsCache.length){
   $('productList').innerHTML='<div id="empty">아직 등록된 상품이 없어요 ♡</div>';
   return;
  }
+
  renderProducts();
 }
 
@@ -979,11 +1307,18 @@ async function loadProducts(){
 
 function resetForm(){
  $('productForm').reset();
+
  $('productId').value='';
+ $('productSetSearch').value='';
+
+ renderProductSetOptions();
+
  $('formTitle').textContent='＋ 새 상품 등록';
  $('saveBtn').textContent='상품 등록하기 ♡';
+
  $('preview').style.display='none';
  $('preview').src='';
+
  syncPriceRequirement();
  message('');
 }
@@ -998,10 +1333,14 @@ function editProduct(id,data){
  $('price').value=p.price==null?'':formatLoveitPrice(p.price);
  $('category').value=p.category||'기타';
  $('status').value=p.status||'판매중';
- $('productSetSearch').value = '';
- renderProductSetOptions(p.set_id || '');
+
+ $('productSetSearch').value='';
+ renderProductSetOptions(p.set_id||'');
+
  syncPriceRequirement();
+
  $('featured').checked=!!p.is_featured;
+
  $('formTitle').textContent='♡ 상품 수정';
  $('saveBtn').textContent='수정 내용 저장하기';
 
@@ -1011,6 +1350,7 @@ function editProduct(id,data){
  }else{
   $('preview').style.display='none';
  }
+
  $('productForm').scrollIntoView({behavior:'smooth'});
 }
 
@@ -1027,6 +1367,7 @@ $('image').addEventListener('change',()=>{
   $('image').value='';
   return;
  }
+
  if(file.size>5*1024*1024){
   message('사진은 5MB 이하로 선택해 주세요.',true);
   $('image').value='';
@@ -1052,11 +1393,16 @@ $('productForm').addEventListener('submit',async e=>{
  const id=$('productId').value;
  const file=$('image').files[0];
  const name=$('name').value.trim();
+
  if(!name)return;
 
  const duplicate=findDuplicateProduct(name,id);
+
  if(duplicate){
-  message(`이미 등록된 상품이에요 ♡\n기존 상품명: ${duplicate.name}\n판매 상태: ${duplicate.status}\n\n기존 상품을 수정하거나 다른 상품명을 입력해 주세요.`,true);
+  message(
+   `이미 등록된 상품이에요 ♡\n기존 상품명: ${duplicate.name}\n판매 상태: ${duplicate.status}\n\n기존 상품을 수정하거나 다른 상품명을 입력해 주세요.`,
+   true
+  );
   return;
  }
 
@@ -1070,11 +1416,16 @@ $('productForm').addEventListener('submit',async e=>{
    const ext=file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g,'')||'jpg';
    const path=`${crypto.randomUUID()}.${ext}`;
 
-   const {error:uploadError}=await supabase.storage.from('product-images')
+   const {error:uploadError}=await supabase.storage
+    .from('product-images')
     .upload(path,file,{upsert:false});
+
    if(uploadError)throw uploadError;
 
-   const {data:urlData}=await supabase.storage.from('product-images').getPublicUrl(path);
+   const {data:urlData}=await supabase.storage
+    .from('product-images')
+    .getPublicUrl(path);
+
    imageUrl=urlData.publicUrl;
   }
 
@@ -1090,7 +1441,9 @@ $('productForm').addEventListener('submit',async e=>{
   const payload={
    name,
    description:$('description').value.trim(),
-   price:$('price').value.trim()===''?null:Math.round(Number($('price').value)*10000),
+   price:$('price').value.trim()===''
+    ?null
+    :Math.round(Number($('price').value)*10000),
    category:$('category').value,
    status:$('status').value,
    is_featured:$('featured').checked,
@@ -1106,7 +1459,9 @@ $('productForm').addEventListener('submit',async e=>{
   if(result.error)throw result.error;
 
   message(id?'상품을 수정했어요 ♡':'상품을 등록했어요 ♡');
+
   resetForm();
+
   await loadSets();
   await loadProducts();
 
@@ -1125,7 +1480,11 @@ $('productForm').addEventListener('submit',async e=>{
 async function deleteProduct(id){
  if(!confirm('이 상품을 정말 삭제할까요?'))return;
 
- const {error}=await supabase.from('products').delete().eq('id',id);
+ const {error}=await supabase
+  .from('products')
+  .delete()
+  .eq('id',id);
+
  if(error){
   alert('삭제 실패: '+error.message);
   return;
@@ -1168,12 +1527,19 @@ async function recognizeItemName(file){
   });
 
   const maxSize=1600;
-  const scale=Math.min(1,maxSize/Math.max(image.width,image.height));
+
+  const scale=Math.min(
+   1,
+   maxSize/Math.max(image.width,image.height)
+  );
+
   const canvas=document.createElement('canvas');
+
   canvas.width=Math.round(image.width*scale);
   canvas.height=Math.round(image.height*scale);
 
   const context=canvas.getContext('2d');
+
   if(!context)throw new Error('이미지를 처리할 수 없어요.');
 
   context.fillStyle='#ffffff';
@@ -1184,16 +1550,59 @@ async function recognizeItemName(file){
   const imageBase64=dataURL.split(',')[1];
 
   const {data,error}=await supabase.functions.invoke('loveit-ocr',{
-   body:{imageBase64,mimeType:'image/jpeg'}
+   body:{
+    imageBase64,
+    mimeType:'image/jpeg'
+   }
   });
 
   if(error)throw new Error(error.message||'AI 인식 요청에 실패했어요.');
   if(data?.error)throw new Error(data.error);
 
-  return String(data?.name||'').replace(/\s+/g,' ').trim().slice(0,100);
+  return String(data?.name||'')
+   .replace(/\s+/g,' ')
+   .trim()
+   .slice(0,100);
+
  }finally{
   URL.revokeObjectURL(imageURL);
  }
+}
+
+// ------------------------------
+// 일괄 등록 세트 검색 옵션
+// ------------------------------
+
+function bulkSetOptions(item){
+ const keyword=String(item.setSearch||'')
+  .trim()
+  .toLocaleLowerCase('ko');
+
+ const matchedSets=setsCache.filter(s=>
+  String(s.name||'').toLocaleLowerCase('ko').includes(keyword)
+ );
+
+ const selectedId=item.setId||'__auto__';
+
+ const selectedSet=setsCache.find(s=>
+  String(s.id)===String(selectedId)
+ );
+
+ const selectedMissing=selectedSet&&
+  !matchedSets.some(s=>String(s.id)===String(selectedSet.id));
+
+ return `
+  <option value="__auto__">상품명으로 세트 자동 등록</option>
+  <option value="">일반 상품 (세트 미연결)</option>
+
+  ${selectedMissing
+   ?`<option value="${escapeHTML(selectedSet.id)}">선택된 세트: ${escapeHTML(selectedSet.name)}</option>`
+   :''}
+
+  ${matchedSets.map(s=>
+   `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`
+  ).join('')}
+ `;
 }
 
 // ------------------------------
@@ -1204,26 +1613,76 @@ function renderBulkItems(){
  const categoryOptions=[...$('category').options].map(o=>
   `<option value="${escapeHTML(o.value)}">${escapeHTML(o.textContent)}</option>`
  ).join('');
- const setOptions = `
-  <option value="__auto__">상품명으로 세트 자동 등록</option>
-  <option value="">일반 상품 (세트 미연결)</option>
-  ${setsCache
-   .filter(s => {
-    const keyword = String(item.setSearch || '')
-     .trim().toLocaleLowerCase('ko');
-    return String(s.name || '')
-     .toLocaleLowerCase('ko').includes(keyword);
-   })
-   .map(s =>
-    `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`
-   ).join('')}
- `;
+
+ $('bulkList').innerHTML=bulkItems.map((item,index)=>{
+  const setOptions=bulkSetOptions(item);
+
+  return `
+   <div class="bulk-item">
+
+    <img src="${item.preview}" alt="상품 사진">
+
+    <div class="bulk-fields">
+
+     <div class="bulk-status">사진 ${index+1}</div>
+
+     <input
+      type="text"
+      value="${escapeHTML(item.name)}"
+      data-bulk-name="${index}"
+      placeholder="인식된 상품명"
+      maxlength="100"
+     >
+
+     <select data-bulk-category="${index}">
+      ${categoryOptions}
+     </select>
+
+     <input
+      type="search"
+      data-bulk-set-search="${index}"
+      value="${escapeHTML(item.setSearch||'')}"
+      placeholder="세트명 검색 🔎"
+      autocomplete="off"
+     >
+
+     <select data-bulk-set="${index}">
+      ${setOptions}
+     </select>
+
+     <input
+      type="number"
+      min="0"
+      step="0.0001"
+      value="${escapeHTML(item.price)}"
+      data-bulk-price="${index}"
+      placeholder="판매 가격 (예: 0.8)"
+     >
+
+     <div class="bulk-status">${escapeHTML(item.status)}</div>
+
+     <button
+      type="button"
+      class="bulk-remove"
+      data-bulk-remove="${index}"
+     >이 사진 제외하기</button>
+
+    </div>
+   </div>
+  `;
+ }).join('');
 
  bulkItems.forEach((item,index)=>{
-  const category=document.querySelector(`[data-bulk-category="${index}"]`);
-  const set=document.querySelector(`[data-bulk-set="${index}"]`);
+  const category=document.querySelector(
+   `[data-bulk-category="${index}"]`
+  );
+
+  const set=document.querySelector(
+   `[data-bulk-set="${index}"]`
+  );
+
   if(category)category.value=item.category;
-  if(set)set.value=item.setId||'';
+  if(set)set.value=item.setId||'__auto__';
  });
 }
 
@@ -1233,13 +1692,17 @@ function renderBulkItems(){
 
 $('bulkImages').addEventListener('change',async()=>{
  const files=[...$('bulkImages').files];
+
  if(!files.length)return;
 
- const validFiles=files.filter(f=>f.type.startsWith('image/')&&f.size<=5*1024*1024);
+ const validFiles=files.filter(f=>
+  f.type.startsWith('image/')&&f.size<=5*1024*1024
+ );
 
  if(validFiles.length!==files.length){
   $('bulkProgress').textContent='이미지가 아닌 파일 또는 5MB 초과 사진은 제외했어요.';
  }
+
  if(!validFiles.length){
   $('bulkProgress').textContent='5MB 이하의 이미지 파일을 선택해 주세요.';
   $('bulkImages').value='';
@@ -1252,13 +1715,19 @@ $('bulkImages').addEventListener('change',async()=>{
  try{
   for(let i=0;i<validFiles.length;i++){
    const file=validFiles[i];
-   $('bulkProgress').textContent=`상품명 인식 중... ${i+1} / ${validFiles.length}`;
+
+   $('bulkProgress').textContent=
+    `상품명 인식 중... ${i+1} / ${validFiles.length}`;
 
    const preview=URL.createObjectURL(file);
+
    const item={
-    file,preview,name:'',
+    file,
+    preview,
+    name:'',
     category:$('category').value||'',
     setId:'__auto__',
+    setSearch:'',
     price:'',
     status:'인식 중...'
    };
@@ -1268,19 +1737,28 @@ $('bulkImages').addEventListener('change',async()=>{
 
    try{
     const name=await recognizeItemName(file);
+
     item.name=name;
     item.category=inferCategoryFromName(name);
     item.setId='__auto__';
-    item.status=name?'상품명을 인식했어요. 확인해 주세요 ♡':'상품명을 찾지 못했어요. 직접 입력해 주세요.';
+
+    item.status=name
+     ?'상품명을 인식했어요. 확인해 주세요 ♡'
+     :'상품명을 찾지 못했어요. 직접 입력해 주세요.';
+
    }catch(error){
     console.error('OCR 오류:',error);
-    item.status='인식 실패: '+String(error.message||error).slice(0,120);
+
+    item.status=
+     '인식 실패: '+String(error.message||error).slice(0,120);
    }
 
    renderBulkItems();
   }
 
-  $('bulkProgress').textContent=`${bulkItems.length}개의 상품 사진을 준비했어요 ♡`;
+  $('bulkProgress').textContent=
+   `${bulkItems.length}개의 상품 사진을 준비했어요 ♡`;
+
  }finally{
   input.disabled=false;
   input.value='';
@@ -1288,58 +1766,63 @@ $('bulkImages').addEventListener('change',async()=>{
 });
 
 // ------------------------------
-// 일괄 등록 상품명 및 가격 입력
+// 일괄 등록 세트 검색 입력
 // ------------------------------
 
-$('bulkList').addEventListener('input', e => {
- const searchIndex = e.target.dataset.bulkSetSearch;
- if (searchIndex === undefined) return;
+$('bulkList').addEventListener('input',e=>{
+ const searchIndex=e.target.dataset.bulkSetSearch;
 
- const index = Number(searchIndex);
- const item = bulkItems[index];
+ if(searchIndex===undefined)return;
 
- item.setSearch = e.target.value;
+ const index=Number(searchIndex);
+ const item=bulkItems[index];
 
- const selectedSet = item.setId || '__auto__';
+ if(!item)return;
 
- renderBulkItems();
+ item.setSearch=e.target.value;
 
- const searchInput = document.querySelector(
-  `[data-bulk-set-search="${index}"]`
- );
-
- if (searchInput) {
-  searchInput.focus();
-  searchInput.setSelectionRange(
-   searchInput.value.length,
-   searchInput.value.length
-  );
- }
-
- const setSelect = document.querySelector(
+ const setSelect=document.querySelector(
   `[data-bulk-set="${index}"]`
  );
 
- if (setSelect) {
-  setSelect.value = selectedSet;
+ if(setSelect){
+  const selectedValue=item.setId||'__auto__';
+
+  setSelect.innerHTML=bulkSetOptions(item);
+  setSelect.value=selectedValue;
  }
 });
-  
+
+// ------------------------------
+// 일괄 등록 상품명 및 가격 입력
+// ------------------------------
+
 $('bulkList').addEventListener('input',e=>{
  const nameIndex=e.target.dataset.bulkName;
  const priceIndex=e.target.dataset.bulkPrice;
 
  if(nameIndex!==undefined){
   const index=Number(nameIndex);
+
   bulkItems[index].name=e.target.value;
   bulkItems[index].category=inferCategoryFromName(e.target.value);
   bulkItems[index].setId='__auto__';
 
-  const categorySelect=document.querySelector(`[data-bulk-category="${index}"]`);
-  const setSelect=document.querySelector(`[data-bulk-set="${index}"]`);
+  const categorySelect=document.querySelector(
+   `[data-bulk-category="${index}"]`
+  );
 
-  if(categorySelect)categorySelect.value=bulkItems[index].category;
-  if(setSelect)setSelect.value='__auto__';
+  const setSelect=document.querySelector(
+   `[data-bulk-set="${index}"]`
+  );
+
+  if(categorySelect){
+   categorySelect.value=bulkItems[index].category;
+  }
+
+  if(setSelect){
+   setSelect.value='__auto__';
+  }
  }
 
  if(priceIndex!==undefined){
@@ -1347,24 +1830,42 @@ $('bulkList').addEventListener('input',e=>{
  }
 });
 
+// ------------------------------
+// 일괄 등록 카테고리 및 세트 선택
+// ------------------------------
+
 $('bulkList').addEventListener('change',e=>{
  const categoryIndex=e.target.dataset.bulkCategory;
  const setIndex=e.target.dataset.bulkSet;
 
- if(categoryIndex!==undefined)bulkItems[Number(categoryIndex)].category=e.target.value;
- if(setIndex!==undefined)bulkItems[Number(setIndex)].setId=e.target.value;
+ if(categoryIndex!==undefined){
+  bulkItems[Number(categoryIndex)].category=e.target.value;
+ }
+
+ if(setIndex!==undefined){
+  bulkItems[Number(setIndex)].setId=e.target.value;
+ }
 });
+
+// ------------------------------
+// 일괄 등록 사진 제외
+// ------------------------------
 
 $('bulkList').addEventListener('click',e=>{
  const index=e.target.dataset.bulkRemove;
+
  if(index===undefined)return;
 
  const item=bulkItems[Number(index)];
+
  if(item)URL.revokeObjectURL(item.preview);
 
  bulkItems.splice(Number(index),1);
+
  renderBulkItems();
- $('bulkProgress').textContent=`${bulkItems.length}개의 상품 사진이 남아 있어요.`;
+
+ $('bulkProgress').textContent=
+  `${bulkItems.length}개의 상품 사진이 남아 있어요.`;
 });
 
 // ------------------------------
@@ -1408,41 +1909,62 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
    duplicateNames.push(`${item.name} → 이번 일괄 등록 목록에 같은 이름이 있어요.`);
    continue;
   }
+
   checkedNames.add(normalized);
  }
 
  if(duplicateNames.length){
-  alert('중복된 상품명이 발견되어 등록을 중단했어요. ♡\n\n'+duplicateNames.join('\n')+'\n\n상품명을 확인하고 다시 등록해 주세요.');
+  alert(
+   '중복된 상품명이 발견되어 등록을 중단했어요. ♡\n\n'+
+   duplicateNames.join('\n')+
+   '\n\n상품명을 확인하고 다시 등록해 주세요.'
+  );
   return;
  }
 
- if(bulkItems.some(item=>item.price.trim()!==''&&
-  (!Number.isFinite(Number(item.price))||Number(item.price)<0))){
+ if(bulkItems.some(item=>
+  item.price.trim()!==''&&
+  (!Number.isFinite(Number(item.price))||Number(item.price)<0)
+ )){
   alert('가격을 올바르게 입력해 주세요.');
   return;
  }
 
  const button=$('bulkSaveBtn');
  button.disabled=true;
+
  let completed=0;
 
  try{
   for(let i=0;i<bulkItems.length;i++){
    const item=bulkItems[i];
-   $('bulkProgress').textContent=`상품 등록 중... ${i+1} / ${bulkItems.length}`;
 
-   const ext=item.file.name.split('.').pop().replace(/[^a-zA-Z0-9]/g,'')||'jpg';
+   $('bulkProgress').textContent=
+    `상품 등록 중... ${i+1} / ${bulkItems.length}`;
+
+   const ext=item.file.name
+    .split('.')
+    .pop()
+    .replace(/[^a-zA-Z0-9]/g,'')||'jpg';
+
    const path=`${crypto.randomUUID()}.${ext}`;
 
-   const {error:uploadError}=await supabase.storage.from('product-images')
+   const {error:uploadError}=await supabase.storage
+    .from('product-images')
     .upload(path,item.file,{upsert:false});
+
    if(uploadError)throw uploadError;
 
-   const {data:urlData}=await supabase.storage.from('product-images').getPublicUrl(path);
+   const {data:urlData}=await supabase.storage
+    .from('product-images')
+    .getPublicUrl(path);
 
    let finalSetId=null;
+
    if(item.setId==='__auto__'){
-    finalSetId=await getOrCreateSet(inferSetNameFromName(item.name));
+    finalSetId=await getOrCreateSet(
+     inferSetNameFromName(item.name)
+    );
    }else{
     finalSetId=item.setId||null;
    }
@@ -1450,7 +1972,9 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
    const payload={
     name:item.name.trim(),
     description:'',
-    price:item.price.trim()===''?null:Math.round(Number(item.price)*10000),
+    price:item.price.trim()===''
+     ?null
+     :Math.round(Number(item.price)*10000),
     category:item.category,
     status:'판매중',
     is_featured:false,
@@ -1458,29 +1982,46 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
     image_url:urlData.publicUrl
    };
 
-   const {error}=await supabase.from('products').insert(payload);
+   const {error}=await supabase
+    .from('products')
+    .insert(payload);
+
    if(error)throw error;
+
    completed++;
   }
 
   bulkItems.forEach(item=>URL.revokeObjectURL(item.preview));
+
   bulkItems=[];
+
   $('bulkList').innerHTML='';
-  $('bulkProgress').textContent=`${completed}개의 상품을 모두 등록했어요 ♡`;
+  $('bulkProgress').textContent=
+   `${completed}개의 상품을 모두 등록했어요 ♡`;
 
   await loadSets();
   await loadProducts();
 
  }catch(error){
   console.error('일괄 등록 오류:',error);
-  alert(`${completed}개 상품 등록 완료 후 오류가 발생했어요.\n${error.message}\n상품 관리에서 등록된 상품을 확인해 주세요.`);
-  $('bulkProgress').textContent=`${completed}개 등록 완료 · 나머지는 확인이 필요해요.`;
+
+  alert(
+   `${completed}개 상품 등록 완료 후 오류가 발생했어요.\n`+
+   `${error.message}\n상품 관리에서 등록된 상품을 확인해 주세요.`
+  );
+
+  $('bulkProgress').textContent=
+   `${completed}개 등록 완료 · 나머지는 확인이 필요해요.`;
 
   if(completed>0){
-   bulkItems.slice(0,completed).forEach(item=>URL.revokeObjectURL(item.preview));
+   bulkItems.slice(0,completed).forEach(item=>
+    URL.revokeObjectURL(item.preview)
+   );
+
    bulkItems=bulkItems.slice(completed);
    renderBulkItems();
   }
+
  }finally{
   button.disabled=false;
  }
@@ -1492,7 +2033,9 @@ $('bulkSaveBtn').addEventListener('click',async()=>{
 
 $('bulkClearBtn').addEventListener('click',()=>{
  bulkItems.forEach(item=>URL.revokeObjectURL(item.preview));
+
  bulkItems=[];
+
  $('bulkList').innerHTML='';
  $('bulkProgress').textContent='';
  $('bulkImages').value='';
@@ -1508,6 +2051,8 @@ try{
  console.error('관리자 초기화 오류:',error);
  $('loginMessage').textContent='연결 오류: '+error.message;
 }
+
 </script>
+
 </body>
 </html>
