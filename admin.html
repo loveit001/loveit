@@ -1582,7 +1582,8 @@ function bulkSetOptions(item){
   String(s.name||'').toLocaleLowerCase('ko').includes(keyword)
  );
 
- const selectedId=item.setId||'__auto__';
+ // 일반 상품("") 선택도 유지하도록 수정
+ const selectedId=item.setId ?? '__auto__';
 
  const selectedSet=setsCache.find(s=>
   String(s.id)===String(selectedId)
@@ -1682,7 +1683,7 @@ function renderBulkItems(){
   );
 
   if(category)category.value=item.category;
-  if(set)set.value=item.setId||'__auto__';
+  if(set)set.value=item.setId ?? '__auto__';
  });
 }
 
@@ -1786,7 +1787,7 @@ $('bulkList').addEventListener('input',e=>{
  );
 
  if(setSelect){
-  const selectedValue=item.setId||'__auto__';
+  const selectedValue=item.setId ?? '__auto__';
 
   setSelect.innerHTML=bulkSetOptions(item);
   setSelect.value=selectedValue;
