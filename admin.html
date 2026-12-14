@@ -977,6 +977,17 @@ function inferCategoryFromName(name=''){
  return matched||'기타';
 }
 
+// 상품명 입력 시 카테고리 자동 선택
+$('name').addEventListener('input',()=>{
+ const name=$('name').value.trim();
+
+ if(!name)return;
+
+ const category=inferCategoryFromName(name);
+
+ $('category').value=category;
+});
+
 // 일반 상품명 입력 시 카테고리 자동 선택
 $('name').addEventListener('input',()=>{
  const name=$('name').value.trim();
