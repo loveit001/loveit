@@ -1029,11 +1029,20 @@ input:focus-visible {
 }
 
 
-/* 개별 상품 영역 반응형 */
+
+/* 개별 상품 영역 - 전체 기기 반응형 통합 */
+
 .individual-products {
+  display:grid !important;
+  width:100%;
+  min-width:0;
+  grid-column:1 / -1;
   grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px;
+  box-sizing:border-box;
 }
 
+/* 태블릿 */
 @media (min-width:601px) and (max-width:1100px) {
   .individual-products {
     grid-template-columns:repeat(3,minmax(0,1fr));
@@ -1041,61 +1050,16 @@ input:focus-visible {
   }
 }
 
+/* 모바일 */
 @media (max-width:600px) {
   .individual-products {
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:9px;
-  }
-
-  .individual-products .info {
-    padding:8px;
-  }
-
-  .individual-products .name {
-    font-size:16px;
-    line-height:1.4;
-    display:-webkit-box;
-    -webkit-box-orient:vertical;
-    -webkit-line-clamp:2;
-    overflow:hidden;
-    overflow-wrap:anywhere;
-    word-break:normal;
-  }
-
-  .individual-products .price {
-    font-size:17px;
-  }
-
-  .individual-products .status {
-    font-size:13px;
-  }
-}
-
-
-/* 모바일 개별 상품 3열 강제 적용 */
-@media screen and (max-width:600px) {
-  .individual-products {
-    display:grid !important;
     grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-    gap:9px !important;
-  }
-}
-
-
-/* 개별 상품 카드 너비 유동 조정 */
-@media (max-width:600px) {
-  .individual-products {
-    display:grid !important;
-    width:100% !important;
-    box-sizing:border-box;
-    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-    gap:clamp(6px, 2vw, 11px) !important;
-    align-items:start;
+    gap:clamp(6px,2vw,11px);
   }
 
   .individual-products .product {
-    width:100% !important;
-    min-width:0 !important;
+    width:100%;
+    min-width:0;
   }
 
   .individual-products .photo {
@@ -1104,21 +1068,25 @@ input:focus-visible {
   }
 
   .individual-products .info {
-    width:100%;
+    padding:clamp(6px,2vw,10px);
     min-width:0;
-    padding:clamp(6px, 2vw, 10px);
   }
 
   .individual-products .name {
-    font-size:clamp(14px, 4vw, 17px);
+    font-size:clamp(14px,4vw,17px);
+    line-height:1.4;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
     overflow-wrap:anywhere;
   }
 
   .individual-products .price {
-    font-size:clamp(15px, 4.3vw, 18px);
+    font-size:clamp(15px,4.3vw,18px);
   }
 }
-  
+
 </style>
 
 
