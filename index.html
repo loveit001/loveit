@@ -1185,22 +1185,9 @@ input:focus-visible {
  <div class="rabbit">🤍</div>
 </section>
 
-<div class="notice" id="notice">
-  <strong>📮 Loveit notice</strong><br>
-  <br>
-  ♡ 여러개 구매시 개별가 조율 가능해요 ⛄️<br>
-  ♡ 편하게 문의주세요 😊<br>
-  <br>
-  <br>
-  <span style="font-size:22px;">
-  🔔 Loveit 찜 상품 알림 서비스 ✨
-</span><br>
-  ♡ 가격이 인하되면 알려드려요 🫶🏻<br>
-  ♡ 미판매에서 판매중으로 변경되면 알려드려요 🫶🏻<br>
-  ♡ 다른 사람이 장바구니에 담으면 알려드려요 🫶🏻<br>
-  <br>
-  ※ 사이트를 다시 방문했을 때 알림 버튼에서 확인할 수 있어요 !<br>
-</div>
+
+<div class="notice" id="notice" style="display:none;"></div>
+
   
 <main class="main" id="products">
  <div class="section-title">
@@ -2170,8 +2157,12 @@ window.deleteAllNotifications = deleteAllNotifications;
 // 홈페이지 공지사항 불러오기
 // ------------------------------
 
+
 async function loadShopNotice() {
   const noticeElement = document.getElementById('notice');
+
+  // 최신 공지를 가져오기 전까지 숨김
+  noticeElement.style.display = 'none';
 
   const { data, error } = await supabase
     .from('shop_notice')
@@ -2181,23 +2172,24 @@ async function loadShopNotice() {
 
   if (error) {
     console.error('공지사항 불러오기 실패:', error);
-    noticeElement.textContent =
-      '공지사항을 불러오지 못했어요.';
     return;
   }
 
   if (!data || !data.is_visible) {
-    noticeElement.style.display = 'none';
     return;
   }
 
-  noticeElement.style.display = 'block';
+  const content = String(data.content || '').trim();
 
-  const content = String(data.content || '');
+  if (!content) {
+    return;
+  }
 
-  // HTML 태그가 실행되지 않도록 안전하게 표시
+  // 최신 공지사항을 넣은 뒤 표시
   noticeElement.textContent = content;
+  noticeElement.style.display = 'block';
 }
+
   
 // 사이트 시작
 ensureAnonymousLogin()
