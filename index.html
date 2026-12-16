@@ -1559,6 +1559,7 @@ function render() {
     productSets.map(s => String(s.id))
   );
 
+
   // 1. 세트 상품만 따로 분류
   const setBlocks = [];
 
@@ -1572,21 +1573,26 @@ function render() {
     // 검색 및 카테고리 조건에 맞는 상품이 없으면 생략
     if (!setProducts.length) return;
 
+    setBlocks.push(`
+      <section class="set-group">
 
+        <div class="set-heading">
+          <div class="set-heading-info">
 
-            <div class="set-title">
-              ${escapeHTML(set.name)}
-            </div>
+            <div class="set-heading-top">
+              <div class="set-title">
+                ${escapeHTML(set.name)}
+              </div>
 
-            <div class="set-price">
-              세트 가격 ${formatLoveitPrice(set.set_price)}
+              <div class="set-price">
+                세트 가격 ${formatLoveitPrice(set.set_price)}
+              </div>
             </div>
 
             <div class="status">
-              ${set.sale_mode === 'set_only'
-                ? '세트로만 구매할 수 있어요'
-                : '개별 구매도 가능해요'}
+              개별은 문의주세요
             </div>
+
           </div>
         </div>
 
@@ -1599,6 +1605,7 @@ function render() {
       </section>
     `);
   });
+
 
   // 2. 세트에 속하지 않은 개별 상품만 분류
   const individualProducts = list.filter(p =>
