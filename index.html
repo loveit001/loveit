@@ -1041,12 +1041,36 @@ input:focus-visible {
   }
 }
 
-@media (max-width:760px) {
+@media (max-width:600px) {
   .individual-products {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:11px;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:9px;
+  }
+
+  .individual-products .info {
+    padding:8px;
+  }
+
+  .individual-products .name {
+    font-size:16px;
+    line-height:1.4;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+
+  .individual-products .price {
+    font-size:17px;
+  }
+
+  .individual-products .status {
+    font-size:13px;
   }
 }
+
 
   
 </style>
