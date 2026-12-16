@@ -1570,10 +1570,11 @@ function render() {
     !p.set_id || !validSetIds.has(String(p.set_id))
   );
 
-  // 3. 세트 영역과 개별 상품 영역을 완전히 분리
+  
+  // 3. 개별 상품을 먼저, 세트 상품을 나중에 표시
   let html = '';
 
-  if (setBlocks.length) {
+  if (individualProducts.length) {
     html += `
       <div style="
         grid-column:1/-1;
@@ -1582,14 +1583,20 @@ function render() {
         color:#789bb5;
         padding:5px 2px 0;
         margin-bottom:3px;">
-        🎀 세트 상품
+        🧸 개별 상품
       </div>
     `;
 
-    html += setBlocks.join('');
+    html += `
+      <div class="individual-products">
+        ${individualProducts.map(p =>
+          renderProductCard(p, hotIds)
+        ).join('')}
+      </div>
+    `;
   }
 
-  if (individualProducts.length) {
+  if (setBlocks.length) {
     html += `
       <div style="
         grid-column:1/-1;
@@ -1599,22 +1606,11 @@ function render() {
         padding:18px 2px 0;
         margin-bottom:3px;
         border-top:1px solid #e8e5dc;">
-        🧸 개별 상품
+        🎀 세트 상품
       </div>
     `;
 
-    html += `
-      <div style="
-        grid-column:1/-1;
-        display:grid;
-        grid-template-columns:repeat(4,minmax(0,1fr));
-        gap:20px;"
-        class="individual-products">
-        ${individualProducts.map(p =>
-          renderProductCard(p, hotIds)
-        ).join('')}
-      </div>
-    `;
+    html += setBlocks.join('');
   }
 
   grid.innerHTML = html;
