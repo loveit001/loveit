@@ -222,6 +222,31 @@ h2 {
   margin-bottom:25px;
 }
 
+
+.view-toggle {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:0 0 16px;
+}
+
+.view-toggle button {
+  border:1px solid #dce5e9;
+  background:#fffefa;
+  color:#789bb5;
+  padding:9px 16px;
+  border-radius:22px;
+  font-size:17px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.view-toggle button.active {
+  background:#789bb5;
+  color:white;
+  border-color:#789bb5;
+}
+
 .categories button {
   border:1px solid #e2e5df;
   background:#fffefa;
@@ -236,6 +261,94 @@ h2 {
   background:var(--blue);
   color:#627f95;
   border-color:#c9dce9;
+}
+
+  
+/* 가나다 이름 목록 */
+.grid.name-list-mode {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+.name-list-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  padding:12px 14px;
+  border:1px solid #e8e5dc;
+  border-radius:14px;
+  background:#fffefa;
+}
+
+.name-list-info {
+  flex:1;
+  min-width:0;
+}
+
+.name-list-title {
+  font-size:19px;
+  font-weight:600;
+  overflow-wrap:anywhere;
+  color:#536574;
+}
+
+.name-list-set {
+  font-size:14px;
+  color:#789bb5;
+  margin-top:3px;
+}
+
+.name-list-status {
+  font-size:13px;
+  color:#9a9d98;
+  margin-top:3px;
+}
+
+.name-list-fav {
+  border:0;
+  background:transparent;
+  color:#df829e;
+  font-size:25px;
+  padding:3px 6px;
+  min-height:38px;
+  cursor:pointer;
+}
+
+.name-list-cart {
+  border:0;
+  border-radius:15px;
+  background:#f8e9e4;
+  color:#a96f7e;
+  padding:7px 12px;
+  font-size:15px;
+  min-height:38px;
+  white-space:nowrap;
+  cursor:pointer;
+}
+
+.name-list-setonly {
+  font-size:13px;
+  color:#9a9d98;
+  white-space:nowrap;
+}
+
+@media(max-width:600px) {
+  .name-list-item {
+    gap:8px;
+    padding:10px;
+  }
+
+  .name-list-title {
+    font-size:17px;
+  }
+
+  .name-list-cart {
+    padding:6px 9px;
+    font-size:14px;
+  }
 }
 
 .grid {
@@ -1202,6 +1315,19 @@ input:focus-visible {
   <button onclick="render()">검색</button>
  </div>
 
+
+<div class="view-toggle">
+  <button id="photoViewButton" class="active"
+    type="button" onclick="setViewMode('photo')">
+    🖼️ 사진 보기
+  </button>
+
+  <button id="nameViewButton"
+    type="button" onclick="setViewMode('name')">
+    가나다 이름 목록
+  </button>
+</div>
+
 <div class="categories" id="categories">
   <button class="active" onclick="setCategory('전체',this)">전체</button>
   <button onclick="setCategory('모자',this)">모자</button>
@@ -1279,6 +1405,23 @@ let cart = JSON.parse(
 
 let favoritesOnly = false;
 
+
+let viewMode = 'photo';
+
+// 사진 보기 / 가나다 이름 목록 전환
+function setViewMode(mode) {
+  viewMode = mode;
+
+  document.getElementById('photoViewButton')
+    .classList.toggle('active', mode === 'photo');
+
+  document.getElementById('nameViewButton')
+    .classList.toggle('active', mode === 'name');
+
+  render();
+}
+
+window.setViewMode = setViewMode;
 
 // 가격 표시: DB에는 원 단위로 저장하고, 화면에는 1만원 단위로 표시
 function formatLoveitPrice(value) {
@@ -1553,6 +1696,81 @@ function render() {
     updateCounts();
     return;
   }
+
+  
+  // 가나다 이름 목록 보기
+  if (viewMode === 'name') {
+    grid.classList.add('name-list-mode');
+
+    const sortedProducts = [...list].sort((a, b) =>
+      String(a.name || '').localeCompare(
+        String(b.name || ''),
+        'ko'
+      )
+    );
+
+    grid.innerHTML = sortedProducts.map(p => {
+      const set = productSets.find(
+        s => String(s.id) === String(p.set_id)
+      );
+
+      const isSetOnly = set && set.sale_mode === 'set_only';
+      const isFavorite = favorites.includes(String(p.id));
+
+      return `
+        <div class="name-list-item">
+          <div class="name-list-info">
+            <div class="name-list-title">
+              ${escapeHTML(p.name)}
+            </div>
+
+            ${set ? `
+              <div class="name-list-set">
+                🎀 ${escapeHTML(set.name)}
+              </div>
+            ` : ''}
+
+            <div class="name-list-status">
+              ${escapeHTML(p.status || '판매중')}
+            </div>
+          </div>
+
+          <button class="name-list-fav"
+            data-fav="${escapeHTML(p.id)}">
+            ${isFavorite ? '♥' : '♡'}
+          </button>
+
+          ${p.status === '판매중' && !isSetOnly ? `
+            <button class="name-list-cart"
+              data-cart="${escapeHTML(p.id)}">
+              담기
+            </button>
+          ` : isSetOnly && p.status === '판매중' ? `
+            <span class="name-list-setonly">세트 전용</span>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+
+    // 찜하기 기능
+    grid.querySelectorAll('[data-fav]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toggleFav(btn.dataset.fav);
+      });
+    });
+
+    // 장바구니 기능
+    grid.querySelectorAll('[data-cart]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        addCart(btn.dataset.cart);
+      });
+    });
+
+    updateCounts();
+    return;
+  }
+
+  grid.classList.remove('name-list-mode');
 
   // 실제 세트에 연결된 상품인지 확인
   const validSetIds = new Set(
