@@ -1072,6 +1072,15 @@ input:focus-visible {
 }
 
 
+/* 모바일 개별 상품 3열 강제 적용 */
+@media screen and (max-width:600px) {
+  .individual-products {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:9px !important;
+  }
+}
+
   
 </style>
 
