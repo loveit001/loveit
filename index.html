@@ -1464,19 +1464,33 @@ async function ensureAnonymousLogin() {
 }
 
 
-// 기존 찜 목록과 Supabase 동기화
+// 기존 브라우저 찜 목록은 방문자별로 최초 1회만 Supabase에 동기화합니다.
+// 이후 찜 추가/삭제는 toggleFav()에서 즉시 반영하므로 매 방문마다
+// 같은 찜 데이터를 다시 INSERT하지 않습니다.
 async function loadFavorites() {
+  const syncKey = `loveitFavSynced_${currentVisitorId}`;
+  const alreadySynced = localStorage.getItem(syncKey) === 'yes';
 
-  for (const id of favorites) {
-    const { error } = await supabase
-      .from('shop_favorites')
-      .insert({
-        product_id: String(id),
-        visitor_id: currentVisitorId
-      });
+  if (!alreadySynced) {
+    let syncFailed = false;
 
-    if (error && error.code !== '23505') {
-      console.error('기존 찜 저장 실패:', error);
+    for (const id of favorites) {
+      const { error } = await supabase
+        .from('shop_favorites')
+        .insert({
+          product_id: String(id),
+          visitor_id: currentVisitorId
+        });
+
+      if (error && error.code !== '23505') {
+        syncFailed = true;
+        console.error('기존 찜 저장 실패:', error);
+      }
+    }
+
+    // 중복(23505)은 이미 저장된 상태이므로 동기화 완료로 처리합니다.
+    if (!syncFailed) {
+      localStorage.setItem(syncKey, 'yes');
     }
   }
 
@@ -1502,7 +1516,27 @@ async function loadFavorites() {
 
 
 // HOT 집계
-async function loadInteractionCounts() {
+// HOT 집계 결과는 짧은 시간 동안 브라우저 탭에 캐시해
+// 페이지 이동·새로고침 때 같은 데이터를 반복 전송하지 않도록 합니다.
+async function loadInteractionCounts(force = false) {
+  const cacheKey = 'loveitHotCountsCache';
+  const cacheTimeKey = 'loveitHotCountsCacheTime';
+  const cacheDuration = 5 * 60 * 1000;
+
+  if (!force) {
+    try {
+      const savedCounts = sessionStorage.getItem(cacheKey);
+      const savedTime = Number(sessionStorage.getItem(cacheTimeKey) || 0);
+
+      if (savedCounts && Date.now() - savedTime < cacheDuration) {
+        interactionCounts = JSON.parse(savedCounts) || {};
+        return;
+      }
+    } catch (e) {
+      console.warn('HOT 캐시를 읽지 못했어요:', e);
+    }
+  }
+
   const { data, error } = await supabase
     .from('product_interactions')
     .select('product_id');
@@ -1516,10 +1550,15 @@ async function loadInteractionCounts() {
 
   (data || []).forEach(row => {
     const id = String(row.product_id);
-
-    interactionCounts[id] =
-      (interactionCounts[id] || 0) + 1;
+    interactionCounts[id] = (interactionCounts[id] || 0) + 1;
   });
+
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify(interactionCounts));
+    sessionStorage.setItem(cacheTimeKey, String(Date.now()));
+  } catch (e) {
+    console.warn('HOT 캐시를 저장하지 못했어요:', e);
+  }
 }
 
 
@@ -1534,9 +1573,25 @@ async function recordInteraction(productId, action) {
 
   if (error && error.code !== '23505') {
     console.error('관심 기록 오류:', error);
+  } else if (!error) {
+    const id = String(productId);
+    interactionCounts[id] = (interactionCounts[id] || 0) + 1;
+
+    try {
+      sessionStorage.setItem(
+        'loveitHotCountsCache',
+        JSON.stringify(interactionCounts)
+      );
+      sessionStorage.setItem(
+        'loveitHotCountsCacheTime',
+        String(Date.now())
+      );
+    } catch (e) {
+      console.warn('HOT 캐시를 저장하지 못했어요:', e);
+    }
   }
 
-  await loadInteractionCounts();
+  // 활동할 때마다 전체 관심 기록을 다시 내려받지 않습니다.
   render();
 }
 
@@ -1544,7 +1599,7 @@ async function recordInteraction(productId, action) {
 async function loadProductSets() {
   const { data, error } = await supabase
     .from('product_sets')
-    .select('*')
+    .select('id,name,set_price,sale_mode,created_at')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -1565,7 +1620,7 @@ async function loadProducts() {
 
   const { data, error } = await supabase
     .from('products')
-    .select('*')
+    .select('id,name,price,status,category,set_id,image_url,description,created_at')
     .neq('status', '숨김')
     .order('created_at', { ascending: false });
 
@@ -2213,10 +2268,28 @@ function showAll() {
 
 
 // 알림 불러오기
+// 첫 화면에서는 알림 내용 전체 대신 읽지 않은 알림 개수만 조회합니다.
+async function updateUnreadNotificationCount() {
+  const { count, error } = await supabase
+    .from('shop_notifications')
+    .select('id', { count: 'exact', head: true })
+    .eq('visitor_id', currentVisitorId)
+    .eq('is_read', false);
+
+  if (error) {
+    console.error('읽지 않은 알림 개수 조회 실패:', error);
+    return;
+  }
+
+  document.getElementById('notificationCount').textContent = count || 0;
+}
+
+
+// 실제 알림창을 열었을 때만 알림 내용을 가져옵니다.
 async function loadNotifications() {
   const { data, error } = await supabase
     .from('shop_notifications')
-    .select('*')
+    .select('id,message,created_at,is_read,visitor_id')
     .eq('visitor_id', currentVisitorId)
     .order('created_at', { ascending: false });
 
@@ -2396,7 +2469,7 @@ async function loadShopNotice() {
 
   const { data, error } = await supabase
     .from('shop_notice')
-    .select('*')
+    .select('is_visible,content')
     .eq('id', 1)
     .maybeSingle();
 
@@ -2425,7 +2498,7 @@ async function loadShopNotice() {
 ensureAnonymousLogin()
   .then(async () => {
     await loadFavorites();
-    await loadNotifications();
+    await updateUnreadNotificationCount();
     await loadProductSets();
     await loadProducts();
     await loadShopNotice();
